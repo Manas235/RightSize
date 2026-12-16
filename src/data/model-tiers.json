@@ -1,0 +1,249 @@
+{
+  "verifiedOn": "2026-12-16",
+  "qualityLevels": [
+    "frontier",
+    "good-enough",
+    "cheapest-that-works"
+  ],
+  "taskTypes": [
+    "chat",
+    "classification-extraction",
+    "summarisation",
+    "code-generation",
+    "rag-question-answering",
+    "agentic-multi-step"
+  ],
+  "methodology": "Verified provider documentation is used for capabilities and model positioning. Per-task quality labels are engineering judgments unless explicitly supported by provider documentation or a public benchmark. Actual suitability should be confirmed with workload-specific evaluation.",
+  "models": {
+    "gpt-6.3-astra": {
+      "chat": "frontier",
+      "classification-extraction": "frontier",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "engineering-judgment",
+      "evidence": "OpenAI pricing and model documentation identify this as a flagship family model; no public benchmark score is asserted."
+    },
+    "gpt-6.2-sol": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Mid-tier flagship-family fallback; suitability is not represented as a benchmark fact."
+    },
+    "gpt-6-luna": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "good-enough",
+      "code-generation": "cheapest-that-works",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Smallest-cost OpenAI entry in this catalogue; verify with a workload-specific evaluation."
+    },
+    "claude-fable-5-2": {
+      "chat": "frontier",
+      "classification-extraction": "frontier",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "provider-documentation",
+      "evidence": "Anthropic describes Fable 5.2 as its demanding-reasoning and long-horizon agentic model."
+    },
+    "claude-opus-5-5": {
+      "chat": "frontier",
+      "classification-extraction": "good-enough",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "provider-documentation",
+      "evidence": "Anthropic positions Opus 5.5 for long-running agentic coding and knowledge work."
+    },
+    "claude-sonnet-5-5": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "provider-documentation",
+      "evidence": "Anthropic describes Sonnet 5.5 as the balance of speed and intelligence."
+    },
+    "claude-haiku-5-5": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "good-enough",
+      "code-generation": "cheapest-that-works",
+      "rag-question-answering": "cheapest-that-works",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "provider-documentation",
+      "evidence": "Anthropic positions Haiku 5.5 for high-volume, latency-sensitive classification, extraction and routing."
+    },
+    "gemini-4-carbon": {
+      "chat": "frontier",
+      "classification-extraction": "frontier",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "provider-documentation",
+      "evidence": "Google describes Carbon as its strongest reasoning model for software engineering, science and autonomous agents."
+    },
+    "gemini-4-neon": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "frontier",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "provider-documentation",
+      "evidence": "Google describes Neon as frontier-level and optimized for fast software engineering and agentic workflows."
+    },
+    "gemini-4-hydrogen": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "provider-documentation",
+      "evidence": "Google positions Hydrogen for everyday coding and agentic workflows."
+    },
+    "gemini-3.5-flash-lite": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "cheapest-that-works",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "provider-documentation",
+      "evidence": "Google describes Flash-Lite as low-latency and low-cost for extraction, parsing and lightweight agentic tasks."
+    },
+    "mistral-large-4": {
+      "chat": "frontier",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "frontier",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "provider-documentation",
+      "evidence": "Mistral positions Large 4 as state-of-the-art among open weights for cybersecurity, finance and agents."
+    },
+    "mistral-small-4": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "provider-documentation",
+      "evidence": "Mistral describes Small 4 as a hybrid instruct, reasoning and coding model."
+    },
+    "ministral-3-3b": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "cheapest-that-works",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "provider-documentation",
+      "evidence": "Mistral positions Ministral 3 (3B) for edge AI and compact workloads."
+    },
+    "magistral-medium": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Reasoning model from Mistral's catalog; task-level quality labels are conservative engineering judgments."
+    },
+    "deepseek-flash": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "provider-documentation",
+      "evidence": "DeepSeek documents Flash for coding and agentic workflows with a 1M context window."
+    },
+    "deepseek-v4-pro": {
+      "chat": "frontier",
+      "classification-extraction": "good-enough",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "engineering-judgment",
+      "evidence": "DeepSeek's pro model is its stronger entry in the official model table, but no independent benchmark is asserted."
+    },
+    "openai/gpt-oss-120b": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "provider-documentation",
+      "evidence": "Groq describes GPT-OSS 120B as an open-weight reasoning model with browser search and code execution."
+    },
+    "openai/gpt-oss-20b": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "cheapest-that-works",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Smaller open-weight Groq model; task-level quality is a conservative engineering judgment."
+    },
+    "qwen/qwen3.8-27b": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Groq preview model; no public provider benchmark score is asserted in this catalogue."
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+      "chat": "good-enough",
+      "classification-extraction": "good-enough",
+      "summarisation": "good-enough",
+      "code-generation": "good-enough",
+      "rag-question-answering": "good-enough",
+      "agentic-multi-step": "good-enough",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Together AI hosts this DeepSeek model; quality labels are engineering judgments rather than cross-provider benchmark claims."
+    },
+    "Qwen/Qwen4-Max": {
+      "chat": "frontier",
+      "classification-extraction": "frontier",
+      "summarisation": "frontier",
+      "code-generation": "frontier",
+      "rag-question-answering": "frontier",
+      "agentic-multi-step": "frontier",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Together AI positions this in the current flagship tier; no independent benchmark score is asserted."
+    },
+    "Qwen/Qwen3.5-9B": {
+      "chat": "cheapest-that-works",
+      "classification-extraction": "cheapest-that-works",
+      "summarisation": "cheapest-that-works",
+      "code-generation": "cheapest-that-works",
+      "rag-question-answering": "cheapest-that-works",
+      "agentic-multi-step": "cheapest-that-works",
+      "evidenceType": "engineering-judgment",
+      "evidence": "Compact 9B hosted model; task-level quality is a conservative engineering judgment."
+    }
+  }
+}

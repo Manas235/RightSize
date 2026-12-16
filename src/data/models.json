@@ -1,0 +1,725 @@
+{
+  "catalogVersion": "2026-12-16",
+  "verifiedOn": "2026-12-16",
+  "currency": "USD",
+  "priceUnit": "per million tokens",
+  "pricingSemantics": {
+    "cacheHitRate": "Not inferred from repeatedPromptPrefixPercentage",
+    "cacheEstimateInputs": "Use provider-specific cacheHitPerMillion, cacheWritePerMillion, cacheWriteDurations and minimumCacheablePrefixTokens separately",
+    "batchCache": "Batch cache reads must use batch-specific cache prices when published",
+    "regionalSurcharge": "Regional surcharge is not included in base prices"
+  },
+  "providers": [
+    "OpenAI",
+    "Anthropic",
+    "Google Gemini",
+    "Mistral AI",
+    "DeepSeek",
+    "Groq",
+    "Together AI"
+  ],
+  "models": [
+    {
+      "id": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "officialName": "GPT-6.3 Astra",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 8,
+        "outputPerMillion": 40,
+        "cacheReadPerMillion": 0.4,
+        "cacheWritePerMillion": 10,
+        "batchInputPerMillion": 4,
+        "batchOutputPerMillion": 20
+      },
+      "contextWindow": 1050000,
+      "maximumOutputTokens": 128000,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Short-context standard rate; Long-context and Fast, Batch, or regional prices differ.",
+      "maximumInputTokens": 922000,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "contextThresholds": [
+          {
+            "maximumInputTokens": 272000,
+            "inputPerMillion": 8,
+            "outputPerMillion": 40,
+            "cacheReadPerMillion": 0.4
+          },
+          {
+            "minimumInputTokens": 272001,
+            "inputPerMillion": 16,
+            "outputPerMillion": 60,
+            "cacheReadPerMillion": 0.8
+          }
+        ],
+        "cacheWriteDurations": {
+          "30mPerMillion": 10,
+          "12hPerMillion": 20
+        },
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.2,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://developers.openai.com/api/docs/pricing",
+      "documentationSource": "https://developers.openai.com/api/docs/models",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "officialName": "GPT-6.2 Sol",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 2,
+        "outputPerMillion": 10,
+        "cacheReadPerMillion": 0.1,
+        "cacheWritePerMillion": 2.5,
+        "batchInputPerMillion": 1,
+        "batchOutputPerMillion": 5
+      },
+      "contextWindow": 1050000,
+      "maximumOutputTokens": 128000,
+      "maximumInputTokens": 922000,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "contextThresholds": [
+          {"maximumInputTokens": 272000, "inputPerMillion": 2, "outputPerMillion": 10, "cacheReadPerMillion": 0.1},
+          {"minimumInputTokens": 272001, "inputPerMillion": 4, "outputPerMillion": 15, "cacheReadPerMillion": 0.2}
+        ],
+        "cacheWriteDurations": {"30mPerMillion": 2.5, "12hPerMillion": 5},
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.05,
+        "regionalSurchargePercent": 10
+      },
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Short-context standard rate; Long-context, Fast, Batch, and regional prices differ.",
+      "pricingSource": "https://developers.openai.com/api/docs/pricing",
+      "documentationSource": "https://developers.openai.com/api/docs/models",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gpt-6-luna",
+      "provider": "OpenAI",
+      "officialName": "GPT-6 Luna",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.1,
+        "outputPerMillion": 0.5,
+        "cacheReadPerMillion": 0.01,
+        "cacheWritePerMillion": 0.125,
+        "batchInputPerMillion": 0.05,
+        "batchOutputPerMillion": 0.25
+      },
+      "contextWindow": 1050000,
+      "maximumOutputTokens": 128000,
+      "maximumInputTokens": 922000,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "contextThresholds": [
+          {"maximumInputTokens": 272000, "inputPerMillion": 0.1, "outputPerMillion": 0.5, "cacheReadPerMillion": 0.01},
+          {"minimumInputTokens": 272001, "inputPerMillion": 0.2, "outputPerMillion": 0.75, "cacheReadPerMillion": 0.02}
+        ],
+        "cacheWriteDurations": {"30mPerMillion": 0.125, "12hPerMillion": 0.25},
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.005,
+        "regionalSurchargePercent": 10
+      },
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Short-context standard rate; Long-context, Fast, Batch, and regional prices differ.",
+      "pricingSource": "https://developers.openai.com/api/docs/pricing",
+      "documentationSource": "https://developers.openai.com/api/docs/models",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "claude-fable-5-2",
+      "provider": "Anthropic",
+      "officialName": "Claude Fable 5.2",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 8,
+        "outputPerMillion": 40,
+        "cacheReadPerMillion": 0.2,
+        "cacheWritePerMillion": 10,
+        "batchInputPerMillion": 4,
+        "batchOutputPerMillion": 20
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 128000,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Cache write is the 5-minute write rate; 1-hour write is $16/MTok. Batch is 50% off standard token rates.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheWriteDurations": {"5mPerMillion": 10, "1hPerMillion": 16},
+        "cacheReadPerMillion": 0.2,
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": null,
+        "batchDiscountPercent": 50,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "documentationSource": "https://platform.claude.com/docs/en/models/overview",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "officialName": "Claude Opus 5.5",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 4,
+        "outputPerMillion": 20,
+        "cacheReadPerMillion": 0.2,
+        "cacheWritePerMillion": 5,
+        "batchInputPerMillion": 2,
+        "batchOutputPerMillion": 10
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 128000,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Cache write is the 5-minute write rate; 1-hour write is $8/MTok. Batch is 50% off standard token rates.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheWriteDurations": {"5mPerMillion": 5, "1hPerMillion": 8},
+        "minimumCacheablePrefixTokens": 512,
+        "batchDiscountPercent": 50,
+        "batchCacheReadPerMillion": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "documentationSource": "https://platform.claude.com/docs/en/models/overview",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "officialName": "Claude Sonnet 5.5",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 2,
+        "outputPerMillion": 10,
+        "cacheReadPerMillion": 0.1,
+        "cacheWritePerMillion": 2.5,
+        "batchInputPerMillion": 1,
+        "batchOutputPerMillion": 5
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 128000,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Cache write is the 5-minute write rate; 1-hour write is $4/MTok. Batch is 50% off standard token rates.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheWriteDurations": {"5mPerMillion": 2.5, "1hPerMillion": 4},
+        "minimumCacheablePrefixTokens": null,
+        "batchDiscountPercent": 50,
+        "batchCacheReadPerMillion": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "documentationSource": "https://platform.claude.com/docs/en/models/overview",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "officialName": "Claude Haiku 5.5",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.1,
+        "outputPerMillion": 0.5,
+        "cacheReadPerMillion": 0.01,
+        "cacheWritePerMillion": 0.125,
+        "batchInputPerMillion": 0.05,
+        "batchOutputPerMillion": 0.25
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 128000,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Low-context rate applies to prompts up to 100K tokens; prompts over 100K use $0.50 input and $2.50 output per million.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "contextThresholds": [
+          {"maximumInputTokens": 100000, "inputPerMillion": 0.1, "outputPerMillion": 0.5, "cacheReadPerMillion": 0.01},
+          {"minimumInputTokens": 100001, "inputPerMillion": 0.5, "outputPerMillion": 2.5, "cacheReadPerMillion": 0.05}
+        ],
+        "cacheWriteDurations": {"5mPerMillion": 0.125, "1hPerMillion": 0.2},
+        "minimumCacheablePrefixTokens": 512,
+        "batchDiscountPercent": 50,
+        "batchCacheReadPerMillion": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "documentationSource": "https://platform.claude.com/docs/en/models/overview",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gemini-4-carbon",
+      "provider": "Google Gemini",
+      "officialName": "Gemini 4 Carbon",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 4,
+        "outputPerMillion": 20,
+        "cacheReadPerMillion": 0.2,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": 2,
+        "batchOutputPerMillion": 10
+      },
+      "contextWindow": 1048576,
+      "maximumOutputTokens": 65536,
+      "maximumOutputTokensWithLongDecode": 1048576,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheMode": "implicit-only",
+        "cacheWritePerMillion": null,
+        "cacheStorageCost": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.1,
+        "regionalSurchargePercent": null
+      },
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Implicit caching only; cache write price is not published as an explicit write rate. Thinking and tool tokens count as usage.",
+      "pricingSource": "https://aistudio.google.com/docs/pricing",
+      "documentationSource": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gemini-4-neon",
+      "provider": "Google Gemini",
+      "officialName": "Gemini 4 Neon",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 3,
+        "outputPerMillion": 15,
+        "cacheReadPerMillion": 0.15,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": 1.5,
+        "batchOutputPerMillion": 7.5
+      },
+      "contextWindow": 1048576,
+      "maximumOutputTokens": 65536,
+      "maximumOutputTokensWithLongDecode": 1048576,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheMode": "implicit-only",
+        "cacheWritePerMillion": null,
+        "cacheStorageCost": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.075,
+        "regionalSurchargePercent": null
+      },
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Implicit caching only; cache write price is not published as an explicit write rate.",
+      "pricingSource": "https://aistudio.google.com/docs/pricing",
+      "documentationSource": "https://aistudio.google.com/docs/models/gemini-4-neon",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "provider": "Google Gemini",
+      "officialName": "Gemini 4 Hydrogen",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 1.5,
+        "outputPerMillion": 7.5,
+        "cacheReadPerMillion": 0.075,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": 0.75,
+        "batchOutputPerMillion": 3.75
+      },
+      "contextWindow": 1048576,
+      "maximumOutputTokens": 65536,
+      "maximumOutputTokensWithLongDecode": 1048576,
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheMode": "implicit-only",
+        "cacheWritePerMillion": null,
+        "cacheStorageCost": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.0375,
+        "regionalSurchargePercent": null
+      },
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Implicit caching only; cache write price is not published as an explicit write rate.",
+      "pricingSource": "https://aistudio.google.com/docs/pricing",
+      "documentationSource": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "Google Gemini",
+      "officialName": "Gemini 3.5 Flash-Lite",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.3,
+        "outputPerMillion": 2.5,
+        "cacheReadPerMillion": 0.03,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": 0.15,
+        "batchOutputPerMillion": 1.25
+      },
+      "contextWindow": 1048576,
+      "maximumOutputTokens": 65536,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Context-cache storage is $1/MTok/hour; explicit cache write token price is not published.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheMode": "implicit-and-explicit",
+        "cacheWritePerMillion": null,
+        "cacheStorageCostPerMillionPerHour": 1,
+        "minimumCacheablePrefixTokens": null,
+        "batchCacheReadPerMillion": 0.015,
+        "regionalSurchargePercent": null
+      },
+      "pricingSource": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+      "documentationSource": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "mistral-large-4",
+      "provider": "Mistral AI",
+      "officialName": "Mistral Large 4",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 0.7,
+        "outputPerMillion": 2.1,
+        "cacheReadPerMillion": 0.07,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": null,
+      "caching": "supported",
+      "batch": "supported",
+      "pricingRestrictions": "Regional inference adds 10%; batch discount price is not published on the model-pricing table.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheReadPerMillion": 0.07,
+        "cacheWritePerMillion": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://docs.mistral.ai/inference/pricing",
+      "documentationSource": "https://docs.mistral.ai/models/mistral-large-4-0",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "mistral-small-4",
+      "provider": "Mistral AI",
+      "officialName": "Mistral Small 4",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 0.15,
+        "outputPerMillion": 0.6,
+        "cacheReadPerMillion": null,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 256000,
+      "maximumOutputTokens": null,
+      "caching": "unverified",
+      "batch": "supported",
+      "pricingRestrictions": "Regional inference adds 10%; cache read/write and batch token rates are not published.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cachePricing": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://docs.mistral.ai/inference/pricing",
+      "documentationSource": "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "ministral-3-3b",
+      "provider": "Mistral AI",
+      "officialName": "Ministral 3 (3B)",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.1,
+        "outputPerMillion": 0.1,
+        "cacheReadPerMillion": null,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 256000,
+      "maximumOutputTokens": null,
+      "caching": "unverified",
+      "batch": "supported",
+      "pricingRestrictions": "Regional inference adds 10%; cache and batch token rates are not published.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cachePricing": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null,
+        "regionalSurchargePercent": 10
+      },
+      "pricingSource": "https://docs.mistral.ai/inference/pricing",
+      "documentationSource": "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "magistral-medium",
+      "provider": "Mistral AI",
+      "officialName": "Magistral Medium",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 2,
+        "outputPerMillion": 5,
+        "cacheReadPerMillion": null,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": null,
+      "maximumOutputTokens": null,
+      "caching": "unverified",
+      "batch": "unverified",
+      "pricingRestrictions": "Regional inference adds 10%; exact context, cache and batch pricing are not verified.",
+      "lifecycle": "production",
+      "pricingSource": "https://docs.mistral.ai/inference/pricing",
+      "documentationSource": "https://docs.mistral.ai/models/magistral-medium",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "deepseek-flash",
+      "provider": "DeepSeek",
+      "officialName": "DeepSeek V4.1 Flash",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 0.15,
+        "outputPerMillion": 0.6,
+        "cacheReadPerMillion": 0.003,
+        "cacheWritePerMillion": 0.15,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 384000,
+      "caching": "supported",
+      "batch": "unverified",
+      "pricingRestrictions": "Off-peak cache-miss input $0.15 and cache-hit input $0.003; peak rates are double. Prices exclude other tools.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "peakHoursUtc": "Monday-Friday 01:00-04:00 and 06:00-10:00, excluding Chinese public holidays",
+        "offPeak": {"cacheMissInputPerMillion": 0.15, "cacheHitInputPerMillion": 0.003, "outputPerMillion": 0.6, "cacheWritePerMillion": 0.15},
+        "peak": {"cacheMissInputPerMillion": 0.3, "cacheHitInputPerMillion": 0.006, "outputPerMillion": 1.2, "cacheWritePerMillion": 0.3},
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://api-docs.deepseek.com/quick_start/pricing",
+      "documentationSource": "https://api-docs.deepseek.com/",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "provider": "DeepSeek",
+      "officialName": "DeepSeek V4 Pro",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 0.66,
+        "outputPerMillion": 1.98,
+        "cacheReadPerMillion": 0.022,
+        "cacheWritePerMillion": 0.66,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 1000000,
+      "maximumOutputTokens": 384000,
+      "caching": "supported",
+      "batch": "unverified",
+      "pricingRestrictions": "Off-peak cache-miss input $0.66 and cache-hit input $0.022; peak rates are double.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "peakHoursUtc": "Monday-Friday 01:00-04:00 and 06:00-10:00, excluding Chinese public holidays",
+        "offPeak": {"cacheMissInputPerMillion": 0.66, "cacheHitInputPerMillion": 0.022, "outputPerMillion": 1.98, "cacheWritePerMillion": 0.66},
+        "peak": {"cacheMissInputPerMillion": 1.32, "cacheHitInputPerMillion": 0.044, "outputPerMillion": 3.96, "cacheWritePerMillion": 1.32},
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://api-docs.deepseek.com/quick_start/pricing",
+      "documentationSource": "https://api-docs.deepseek.com/",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "openai/gpt-oss-120b",
+      "provider": "Groq",
+      "officialName": "OpenAI GPT-OSS 120B",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 0.33,
+        "outputPerMillion": 0.71,
+        "cacheReadPerMillion": 0.17,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 131072,
+      "maximumOutputTokens": 65536,
+      "caching": "unverified",
+      "batch": "unverified",
+      "pricingRestrictions": "Hosted Groq production-model pricing; cache and Batch API rates are not published on the model table.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheReadPerMillion": 0.17,
+        "cacheWritePerMillion": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://console.groq.com/docs/models",
+      "documentationSource": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "provider": "Groq",
+      "officialName": "OpenAI GPT-OSS 20B",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.17,
+        "outputPerMillion": 0.36,
+        "cacheReadPerMillion": 0.09,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 131072,
+      "maximumOutputTokens": 65536,
+      "caching": "unverified",
+      "batch": "unverified",
+      "pricingRestrictions": "Hosted Groq production-model pricing; cache and Batch API rates are not published on the model table.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheReadPerMillion": 0.09,
+        "cacheWritePerMillion": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://console.groq.com/docs/models",
+      "documentationSource": "https://console.groq.com/docs/model/openai/gpt-oss-20b",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "provider": "Groq",
+      "officialName": "Qwen3.8 27B",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 0.8,
+        "outputPerMillion": 4,
+        "cacheReadPerMillion": null,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": 131072,
+      "maximumOutputTokens": 16384,
+      "caching": "unverified",
+      "batch": "unverified",
+      "pricingRestrictions": "Preview model hosted by Groq; cache and Batch API rates are not published on the model table.",
+      "lifecycle": "preview",
+      "category": "Mid-tier",
+      "pricingSource": "https://console.groq.com/docs/models",
+      "documentationSource": "https://console.groq.com/docs/model/qwen/qwen3.8-27b",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "provider": "Together AI",
+      "officialName": "DeepSeek V4.1 Flash 1214",
+      "category": "Mid-tier",
+      "pricing": {
+        "inputPerMillion": 0.24,
+        "outputPerMillion": 0.96,
+        "cacheReadPerMillion": 0.0048,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": null,
+      "maximumOutputTokens": null,
+      "caching": "supported",
+      "batch": "unverified",
+      "pricingRestrictions": "Together AI serverless pricing; cache write and batch token rates are not published.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheReadPerMillion": 0.0048,
+        "cacheWritePerMillion": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://www.together.ai/pricing",
+      "documentationSource": "https://www.together.ai/models/deepseek-v4-1-flash-1214",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "Qwen/Qwen4-Max",
+      "provider": "Together AI",
+      "officialName": "Qwen4 Max",
+      "category": "Flagship",
+      "pricing": {
+        "inputPerMillion": 1.5,
+        "outputPerMillion": 4.5,
+        "cacheReadPerMillion": 0.075,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": null,
+      "maximumOutputTokens": null,
+      "caching": "supported",
+      "batch": "unverified",
+      "pricingRestrictions": "Together AI serverless pricing; cache write and batch token rates are not published.",
+      "lifecycle": "production",
+      "pricingDetails": {
+        "cacheReadPerMillion": 0.075,
+        "cacheWritePerMillion": null,
+        "minimumCacheablePrefixTokens": null,
+        "batchPricing": null
+      },
+      "pricingSource": "https://www.together.ai/pricing",
+      "documentationSource": "https://www.together.ai/models/qwen4-max",
+      "verificationDate": "2026-12-16"
+    },
+    {
+      "id": "Qwen/Qwen3.5-9B",
+      "provider": "Together AI",
+      "officialName": "Qwen3.5 9B",
+      "category": "Smallest",
+      "pricing": {
+        "inputPerMillion": 0.17,
+        "outputPerMillion": 0.25,
+        "cacheReadPerMillion": null,
+        "cacheWritePerMillion": null,
+        "batchInputPerMillion": null,
+        "batchOutputPerMillion": null
+      },
+      "contextWindow": null,
+      "maximumOutputTokens": null,
+      "caching": "unverified",
+      "batch": "unverified",
+      "pricingRestrictions": "Together AI serverless pricing; cache and batch rates are not published.",
+      "lifecycle": "production",
+      "pricingSource": "https://www.together.ai/pricing",
+      "documentationSource": "https://www.together.ai/models/qwen3-5-9b",
+      "verificationDate": "2026-12-16"
+    }
+  ]
+}
