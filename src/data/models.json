@@ -45,20 +45,31 @@
             "maximumInputTokens": 272000,
             "inputPerMillion": 8,
             "outputPerMillion": 40,
-            "cacheReadPerMillion": 0.4
+            "cacheReadPerMillion": 0.4,
+            "cacheWriteDurations": {
+              "30mPerMillion": 10,
+              "12hPerMillion": 20
+            }
           },
           {
             "minimumInputTokens": 272001,
             "inputPerMillion": 16,
             "outputPerMillion": 60,
-            "cacheReadPerMillion": 0.8
+            "cacheReadPerMillion": 0.8,
+            "cacheWriteDurations": {
+              "30mPerMillion": 20,
+              "12hPerMillion": 40
+            }
           }
         ],
         "cacheWriteDurations": {
           "30mPerMillion": 10,
           "12hPerMillion": 20
         },
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 1024,
+        "cacheMode": "implicit-and-explicit",
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.2,
         "regionalSurchargePercent": 10
       },
@@ -85,11 +96,26 @@
       "lifecycle": "production",
       "pricingDetails": {
         "contextThresholds": [
-          {"maximumInputTokens": 272000, "inputPerMillion": 2, "outputPerMillion": 10, "cacheReadPerMillion": 0.1},
-          {"minimumInputTokens": 272001, "inputPerMillion": 4, "outputPerMillion": 15, "cacheReadPerMillion": 0.2}
+          {
+            "maximumInputTokens": 272000,
+            "inputPerMillion": 2,
+            "outputPerMillion": 10,
+            "cacheReadPerMillion": 0.1,
+            "cacheWriteDurations": {"30mPerMillion": 2.5, "12hPerMillion": 5}
+          },
+          {
+            "minimumInputTokens": 272001,
+            "inputPerMillion": 4,
+            "outputPerMillion": 15,
+            "cacheReadPerMillion": 0.2,
+            "cacheWriteDurations": {"30mPerMillion": 5, "12hPerMillion": 10}
+          }
         ],
         "cacheWriteDurations": {"30mPerMillion": 2.5, "12hPerMillion": 5},
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 1024,
+        "cacheMode": "implicit-and-explicit",
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.05,
         "regionalSurchargePercent": 10
       },
@@ -119,11 +145,26 @@
       "lifecycle": "production",
       "pricingDetails": {
         "contextThresholds": [
-          {"maximumInputTokens": 272000, "inputPerMillion": 0.1, "outputPerMillion": 0.5, "cacheReadPerMillion": 0.01},
-          {"minimumInputTokens": 272001, "inputPerMillion": 0.2, "outputPerMillion": 0.75, "cacheReadPerMillion": 0.02}
+          {
+            "maximumInputTokens": 272000,
+            "inputPerMillion": 0.1,
+            "outputPerMillion": 0.5,
+            "cacheReadPerMillion": 0.01,
+            "cacheWriteDurations": {"30mPerMillion": 0.125, "12hPerMillion": 0.25}
+          },
+          {
+            "minimumInputTokens": 272001,
+            "inputPerMillion": 0.2,
+            "outputPerMillion": 0.75,
+            "cacheReadPerMillion": 0.02,
+            "cacheWriteDurations": {"30mPerMillion": 0.25, "12hPerMillion": 0.5}
+          }
         ],
         "cacheWriteDurations": {"30mPerMillion": 0.125, "12hPerMillion": 0.25},
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 1024,
+        "cacheMode": "implicit-and-explicit",
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.005,
         "regionalSurchargePercent": 10
       },
@@ -156,7 +197,9 @@
       "pricingDetails": {
         "cacheWriteDurations": {"5mPerMillion": 10, "1hPerMillion": 16},
         "cacheReadPerMillion": 0.2,
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 512,
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": null,
         "batchDiscountPercent": 50,
         "regionalSurchargePercent": 10
@@ -187,6 +230,8 @@
       "pricingDetails": {
         "cacheWriteDurations": {"5mPerMillion": 5, "1hPerMillion": 8},
         "minimumCacheablePrefixTokens": 512,
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchDiscountPercent": 50,
         "batchCacheReadPerMillion": null,
         "regionalSurchargePercent": 10
@@ -216,7 +261,9 @@
       "lifecycle": "production",
       "pricingDetails": {
         "cacheWriteDurations": {"5mPerMillion": 2.5, "1hPerMillion": 4},
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 512,
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchDiscountPercent": 50,
         "batchCacheReadPerMillion": null,
         "regionalSurchargePercent": 10
@@ -246,11 +293,25 @@
       "lifecycle": "production",
       "pricingDetails": {
         "contextThresholds": [
-          {"maximumInputTokens": 100000, "inputPerMillion": 0.1, "outputPerMillion": 0.5, "cacheReadPerMillion": 0.01},
-          {"minimumInputTokens": 100001, "inputPerMillion": 0.5, "outputPerMillion": 2.5, "cacheReadPerMillion": 0.05}
+          {
+            "maximumInputTokens": 100000,
+            "inputPerMillion": 0.1,
+            "outputPerMillion": 0.5,
+            "cacheReadPerMillion": 0.01,
+            "cacheWriteDurations": {"5mPerMillion": 0.125, "1hPerMillion": 0.2}
+          },
+          {
+            "minimumInputTokens": 100001,
+            "inputPerMillion": 0.5,
+            "outputPerMillion": 2.5,
+            "cacheReadPerMillion": 0.05,
+            "cacheWriteDurations": {"5mPerMillion": 0.625, "1hPerMillion": 1}
+          }
         ],
         "cacheWriteDurations": {"5mPerMillion": 0.125, "1hPerMillion": 0.2},
         "minimumCacheablePrefixTokens": 512,
+        "cacheWriteBilling": "duration-priced",
+        "cacheStoragePricing": "not-separately-billed",
         "batchDiscountPercent": 50,
         "batchCacheReadPerMillion": null,
         "regionalSurchargePercent": 10
@@ -280,7 +341,9 @@
         "cacheMode": "implicit-only",
         "cacheWritePerMillion": null,
         "cacheStorageCost": null,
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 4096,
+        "cacheWriteBilling": "standard-input-rate",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.1,
         "regionalSurchargePercent": null
       },
@@ -312,7 +375,9 @@
         "cacheMode": "implicit-only",
         "cacheWritePerMillion": null,
         "cacheStorageCost": null,
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 4096,
+        "cacheWriteBilling": "standard-input-rate",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.075,
         "regionalSurchargePercent": null
       },
@@ -344,7 +409,9 @@
         "cacheMode": "implicit-only",
         "cacheWritePerMillion": null,
         "cacheStorageCost": null,
-        "minimumCacheablePrefixTokens": null,
+        "minimumCacheablePrefixTokens": 4096,
+        "cacheWriteBilling": "standard-input-rate",
+        "cacheStoragePricing": "not-separately-billed",
         "batchCacheReadPerMillion": 0.0375,
         "regionalSurchargePercent": null
       },

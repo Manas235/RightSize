@@ -17,6 +17,10 @@ import {
   saveStoredWorkloads,
 } from "@/lib/workload-state";
 import {
+  analyzeWorkload,
+  CostEngineError,
+} from "@/lib/engine";
+import {
   validateWorkloadAgainstCatalogue,
   workloadInputSchema,
   workloadLineSchema,
@@ -45,6 +49,7 @@ export default function AnalyzePage() {
           setLines([]);
           setStorageNotice("Saved data was invalid or outdated and has been cleared.");
         }
+
       } else if (stored.status === "invalid") {
         clearStoredWorkloads(window.localStorage);
         setStorageNotice("Corrupted saved data was cleared.");
@@ -97,6 +102,10 @@ export default function AnalyzePage() {
     setSubmittedNotice(null);
   }
 
+  function clearAnalysisFeedback() {
+    setSubmittedNotice(null);
+  }
+
   function handleReset() {
     if (!window.confirm("Reset all workload lines and clear saved data?")) return;
     clearStoredWorkloads(window.localStorage);
@@ -106,6 +115,7 @@ export default function AnalyzePage() {
   }
 
   function handleLoadExample() {
+    clearAnalysisFeedback();
     setLines((current) => [...current, createExampleWorkloadLine()]);
     setStorageNotice("A clearly labelled example workload was added.");
   }
@@ -119,9 +129,22 @@ export default function AnalyzePage() {
       setSubmittedNotice("Please correct the highlighted workload information.");
       return;
     }
-    setSubmittedNotice(
-      "Workload validated successfully. Cost calculation is not yet available; Phase 6 will calculate and explain the deterministic results.",
-    );
+    try {
+      const analysis = analyzeWorkload(result.data);
+      const appliedStrategies = analysis.strategyBreakdown.filter((strategy) => strategy.applied);
+      const strategySummary = appliedStrategies.length > 0
+        ? appliedStrategies.map((strategy) => strategy.explanation).join(" ")
+        : "No lower-cost strategy was applicable.";
+      setSubmittedNotice(
+        `Analysis complete. Estimated monthly cost: ${formatCurrency(analysis.currentMonthlyCost)} before optimization and ${formatCurrency(analysis.optimizedMonthlyCost)} after; estimated savings: ${formatCurrency(analysis.monthlySavings)} monthly (${formatCurrency(analysis.annualSavings)} annual). ${strategySummary} ${analysis.warnings.length > 0 ? `${analysis.warnings.length} pricing or optimization limitation${analysis.warnings.length === 1 ? "" : "s"} noted.` : "No pricing limitations were noted."}`,
+      );
+    } catch (error) {
+      if (error instanceof CostEngineError) {
+        setSubmittedNotice(`Analysis could not be completed: ${error.message}`);
+        return;
+      }
+      throw error;
+    }
   }
 
   return (
@@ -148,7 +171,7 @@ export default function AnalyzePage() {
               Analyze workloads
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-[#94A3B8]">
-              Add the workload shape you want to evaluate. Results are deterministic and will use the verified pricing catalogue in a later phase.
+              Estimate monthly usage costs with the verified pricing catalogue. Results are deterministic and include explicit assumptions where workload details are unknown.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -202,12 +225,14 @@ export default function AnalyzePage() {
                 index={index}
                 errors={fieldErrors(line)}
                 onChange={updateLine}
-                onDuplicate={() =>
-                  setLines((current) => duplicateWorkloadLine(current, line.id))
-                }
-                onRemove={() =>
-                  setLines((current) => removeWorkloadLine(current, line.id))
-                }
+                onDuplicate={() => {
+                  clearAnalysisFeedback();
+                  setLines((current) => duplicateWorkloadLine(current, line.id));
+                }}
+                onRemove={() => {
+                  clearAnalysisFeedback();
+                  setLines((current) => removeWorkloadLine(current, line.id));
+                }}
               />
             ))
           )}
@@ -216,7 +241,10 @@ export default function AnalyzePage() {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
-            onClick={() => setLines((current) => addWorkloadLine(current))}
+            onClick={() => {
+              clearAnalysisFeedback();
+              setLines((current) => addWorkloadLine(current));
+            }}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#6366F1]/60 bg-[#6366F1]/10 px-4 text-sm font-semibold text-[#E0E7FF] transition-colors hover:bg-[#6366F1]/20"
           >
             <Plus aria-hidden="true" size={17} />
@@ -249,4 +277,12 @@ function TotalCard({ label, value }: { label: string; value: string }) {
       <p className="mt-2 text-xl font-semibold text-[#F8FAFC]">{value}</p>
     </div>
   );
+}
+
+function formatCurrency(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
 }

@@ -15,8 +15,8 @@ export type ModelLifecycle = "production" | "preview";
 export type FeatureAvailability = "supported" | "unsupported" | "unverified";
 
 export type StandardTokenPricing = {
-  inputPerMillion: number;
-  outputPerMillion: number;
+  inputPerMillion: number | null;
+  outputPerMillion: number | null;
   cacheReadPerMillion: number | null;
   cacheWritePerMillion: number | null;
   batchInputPerMillion: number | null;
@@ -24,28 +24,30 @@ export type StandardTokenPricing = {
 };
 
 export type ContextPricingThreshold = {
-  maximumInputTokens?: number;
-  minimumInputTokens?: number;
-  inputPerMillion: number;
-  outputPerMillion: number;
+  maximumInputTokens?: number | null;
+  minimumInputTokens?: number | null;
+  inputPerMillion: number | null;
+  outputPerMillion: number | null;
   cacheReadPerMillion: number | null;
 };
 
 export type PeakOffPeakPricing = {
-  cacheMissInputPerMillion: number;
-  cacheHitInputPerMillion: number;
-  outputPerMillion: number;
-  cacheWritePerMillion: number;
+  cacheMissInputPerMillion: number | null;
+  cacheHitInputPerMillion: number | null;
+  outputPerMillion: number | null;
+  cacheWritePerMillion: number | null;
 };
 
 export type CacheReadWritePricing = {
-  durations?: Record<string, number>;
+  cacheWriteDurations?: Record<string, number | null>;
   cacheReadPerMillion?: number | null;
   cacheWritePerMillion?: number | null;
   minimumCacheablePrefixTokens?: number | null;
   cacheStorageCostPerMillionPerHour?: number | null;
   cacheStorageCost?: number | null;
   cacheMode?: "implicit-only" | "implicit-and-explicit";
+  cacheWriteBilling?: "duration-priced" | "standard-input-rate" | "unverified";
+  cacheStoragePricing?: "not-separately-billed" | "per-token-hour" | "unverified";
 };
 
 export type BatchPricing = {
@@ -56,7 +58,7 @@ export type BatchPricing = {
 };
 
 export type RegionalPricingRestriction = {
-  regionalSurchargePercent: number | null;
+  regionalSurchargePercent?: number | null;
 };
 
 export type ContextDependentPricing = {

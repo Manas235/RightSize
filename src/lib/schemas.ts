@@ -11,6 +11,16 @@ export const providerSchema = z.enum(LLM_PROVIDERS);
 export const modelCategorySchema = z.enum(["Flagship", "Mid-tier", "Smallest"]);
 export const modelLifecycleSchema = z.enum(["production", "preview"]);
 export const featureAvailabilitySchema = z.enum(["supported", "unsupported", "unverified"]);
+export const cacheWriteBillingSchema = z.enum([
+  "duration-priced",
+  "standard-input-rate",
+  "unverified",
+]);
+export const cacheStoragePricingSchema = z.enum([
+  "not-separately-billed",
+  "per-token-hour",
+  "unverified",
+]);
 
 export const taskTypeSchema = z.enum([
   "chat",
@@ -28,8 +38,8 @@ export const qualityRequirementSchema = z.enum([
 ]);
 
 export const standardTokenPricingSchema = z.object({
-  inputPerMillion: finiteNonNegativeNumber,
-  outputPerMillion: finiteNonNegativeNumber,
+  inputPerMillion: nullableFiniteNonNegativeNumber,
+  outputPerMillion: nullableFiniteNonNegativeNumber,
   cacheReadPerMillion: nullableFiniteNonNegativeNumber,
   cacheWritePerMillion: nullableFiniteNonNegativeNumber,
   batchInputPerMillion: nullableFiniteNonNegativeNumber,
@@ -39,9 +49,10 @@ export const standardTokenPricingSchema = z.object({
 export const contextPricingThresholdSchema = z.object({
   maximumInputTokens: nullablePositiveInteger.optional(),
   minimumInputTokens: nullablePositiveInteger.optional(),
-  inputPerMillion: finiteNonNegativeNumber,
-  outputPerMillion: finiteNonNegativeNumber,
+  inputPerMillion: nullableFiniteNonNegativeNumber,
+  outputPerMillion: nullableFiniteNonNegativeNumber,
   cacheReadPerMillion: nullableFiniteNonNegativeNumber,
+  cacheWriteDurations: z.record(z.string(), nullableFiniteNonNegativeNumber).optional(),
 }).refine(
   (threshold) =>
     threshold.maximumInputTokens == null ||
@@ -51,27 +62,29 @@ export const contextPricingThresholdSchema = z.object({
 );
 
 export const peakOffPeakPricingSchema = z.object({
-  cacheMissInputPerMillion: finiteNonNegativeNumber,
-  cacheHitInputPerMillion: finiteNonNegativeNumber,
-  outputPerMillion: finiteNonNegativeNumber,
-  cacheWritePerMillion: finiteNonNegativeNumber,
+  cacheMissInputPerMillion: nullableFiniteNonNegativeNumber,
+  cacheHitInputPerMillion: nullableFiniteNonNegativeNumber,
+  outputPerMillion: nullableFiniteNonNegativeNumber,
+  cacheWritePerMillion: nullableFiniteNonNegativeNumber,
 });
 
 export const cacheReadWritePricingSchema = z.object({
-  cacheWriteDurations: z.record(z.string(), finiteNonNegativeNumber).optional(),
+  cacheWriteDurations: z.record(z.string(), nullableFiniteNonNegativeNumber).optional(),
   cacheReadPerMillion: nullableFiniteNonNegativeNumber.optional(),
   cacheWritePerMillion: nullableFiniteNonNegativeNumber.optional(),
   minimumCacheablePrefixTokens: nullablePositiveInteger.optional(),
   cacheStorageCostPerMillionPerHour: nullableFiniteNonNegativeNumber.optional(),
   cacheStorageCost: nullableFiniteNonNegativeNumber.optional(),
   cacheMode: z.enum(["implicit-only", "implicit-and-explicit"]).optional(),
+  cacheWriteBilling: cacheWriteBillingSchema.optional(),
+  cacheStoragePricing: cacheStoragePricingSchema.optional(),
 });
 
 export const batchPricingSchema = z.object({
   batchInputPerMillion: nullableFiniteNonNegativeNumber.optional(),
   batchOutputPerMillion: nullableFiniteNonNegativeNumber.optional(),
   batchCacheReadPerMillion: nullableFiniteNonNegativeNumber.optional(),
-  batchDiscountPercent: percentage.optional(),
+  batchDiscountPercent: percentage.nullable().optional(),
 });
 
 export const regionalPricingSchema = z.object({
@@ -80,13 +93,15 @@ export const regionalPricingSchema = z.object({
 
 export const structuredPricingDetailsSchema = z.object({
   contextThresholds: z.array(contextPricingThresholdSchema).optional(),
-  cacheWriteDurations: z.record(z.string(), finiteNonNegativeNumber).optional(),
+  cacheWriteDurations: z.record(z.string(), nullableFiniteNonNegativeNumber).optional(),
   minimumCacheablePrefixTokens: nullablePositiveInteger.optional(),
   batchCacheReadPerMillion: nullableFiniteNonNegativeNumber.optional(),
   regionalSurchargePercent: percentage.nullable().optional(),
   cacheReadPerMillion: nullableFiniteNonNegativeNumber.optional(),
-  batchDiscountPercent: percentage.optional(),
+  batchDiscountPercent: percentage.nullable().optional(),
   cacheMode: z.enum(["implicit-only", "implicit-and-explicit"]).optional(),
+  cacheWriteBilling: cacheWriteBillingSchema.optional(),
+  cacheStoragePricing: cacheStoragePricingSchema.optional(),
   cacheWritePerMillion: nullableFiniteNonNegativeNumber.optional(),
   cacheStorageCost: nullableFiniteNonNegativeNumber.optional(),
   cacheStorageCostPerMillionPerHour: nullableFiniteNonNegativeNumber.optional(),
@@ -149,6 +164,24 @@ export const pricingCatalogueSchema = z.object({
         path: ["models", index, "provider"],
         message: `Provider ${model.provider} is not declared in the catalogue provider list`,
       });
+    }
+    const thresholds = model.pricingDetails?.contextThresholds ?? [];
+    for (let thresholdIndex = 0; thresholdIndex < thresholds.length; thresholdIndex += 1) {
+      const threshold = thresholds[thresholdIndex];
+      const minimum = threshold.minimumInputTokens ?? 0;
+      const maximum = threshold.maximumInputTokens ?? Number.POSITIVE_INFINITY;
+      for (let previousIndex = 0; previousIndex < thresholdIndex; previousIndex += 1) {
+        const previous = thresholds[previousIndex];
+        const previousMinimum = previous.minimumInputTokens ?? 0;
+        const previousMaximum = previous.maximumInputTokens ?? Number.POSITIVE_INFINITY;
+        if (minimum <= previousMaximum && previousMinimum <= maximum) {
+          context.addIssue({
+            code: "custom",
+            path: ["models", index, "pricingDetails", "contextThresholds", thresholdIndex],
+            message: `Context pricing thresholds overlap for ${model.id}.`,
+          });
+        }
+      }
     }
   }
 });
@@ -238,6 +271,18 @@ export const workloadLineSchema = z.object({
 
 export const workloadInputSchema = z.object({
   workloadLines: z.array(workloadLineSchema).min(1).max(100),
+}).superRefine((workload, context) => {
+  const seenIds = new Set<string>();
+  for (const [index, line] of workload.workloadLines.entries()) {
+    if (seenIds.has(line.id)) {
+      context.addIssue({
+        code: "custom",
+        path: ["workloadLines", index, "id"],
+        message: `Duplicate workload identifier: ${line.id}`,
+      });
+    }
+    seenIds.add(line.id);
+  }
 });
 
 export type WorkloadLine = z.infer<typeof workloadLineSchema>;
@@ -265,28 +310,24 @@ export function validateWorkloadAgainstCatalogue(
   }
 
   const models = new Map(catalogueResult.data.models.map((model) => [model.id, model]));
-  const issues: Array<{ code: "custom"; path: Array<string | number>; message: string }> = [];
-
-  workloadResult.data.workloadLines.forEach((line, index) => {
-    const model = models.get(line.currentModel);
-    if (!model) {
-      issues.push({
-        code: "custom",
-        path: ["workloadLines", index, "currentModel"],
-        message: `Unknown model identifier: ${line.currentModel}`,
-      });
-    } else if (model.provider !== line.currentProvider) {
-      issues.push({
-        code: "custom",
-        path: ["workloadLines", index, "currentProvider"],
-        message: `Model ${line.currentModel} belongs to ${model.provider}, not ${line.currentProvider}`,
-      });
-    }
+  const workloadAgainstCatalogueSchema = workloadInputSchema.superRefine((workload, context) => {
+    workload.workloadLines.forEach((line, index) => {
+      const model = models.get(line.currentModel);
+      if (!model) {
+        context.addIssue({
+          code: "custom",
+          path: ["workloadLines", index, "currentModel"],
+          message: `Unknown model identifier: ${line.currentModel}`,
+        });
+      } else if (model.provider !== line.currentProvider) {
+        context.addIssue({
+          code: "custom",
+          path: ["workloadLines", index, "currentProvider"],
+          message: `Model ${line.currentModel} belongs to ${model.provider}, not ${line.currentProvider}`,
+        });
+      }
+    });
   });
 
-  if (issues.length > 0) {
-    return z.never().safeParse(issues);
-  }
-
-  return z.object({ workloadLines: z.array(workloadLineSchema) }).safeParse(workloadResult.data);
+  return workloadAgainstCatalogueSchema.safeParse(workloadResult.data);
 }
