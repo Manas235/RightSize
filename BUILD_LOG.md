@@ -1,6 +1,6 @@
 ## Day 1 — 2026-12-15
 
-**Hours worked:** [40 minutes]
+**Hours worked:** 0.67
 
 **Shipped today:** Initialized the TokenWise project using
 Next.js, TypeScript and Tailwind CSS. Installed dependencies,

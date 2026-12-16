@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TokenWise logo mark">
+  <defs>
+    <linearGradient id="tw" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#111827"/>
+  <path d="M14 18h36v8H36v24h-8V26H14v-8Z" fill="url(#tw)"/>
+  <path d="m38 38 12 12-6 6-12-12 6-6Z" fill="#10B981"/>
+</svg>
