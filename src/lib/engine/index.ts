@@ -160,8 +160,9 @@ function analyzeLine(
     const strategySavings = emptyStrategySavings();
     strategySavings["committed-capacity"] = meterline.savings;
     finalPlan = {
-      allocations: [],
+      allocations: [{ model: baseline.model, requestShare: 1 }],
       optimizedCost: meterline.cost,
+      selectedPlan: "meterline",
       strategySavings,
       strategiesApplied: new Set(["committed-capacity"]),
       warnings: selectedTechnicalPlan.warnings,
@@ -205,6 +206,13 @@ function analyzeLine(
 
   return {
     line,
+    selectedPlan: finalPlan.selectedPlan,
+    selectedModels: finalPlan.allocations.map(({ model, requestShare }) => ({
+      modelId: model.id,
+      provider: model.provider,
+      modelName: model.officialName,
+      requestShare,
+    })),
     baselineCost: baseline.monthlyCost,
     optimizedCost: finalPlan.optimizedCost,
     recommendations,
@@ -218,6 +226,7 @@ function analyzeLine(
 
 type OptimizedPlan = {
   allocations: ModelPlanCandidate["allocations"];
+  selectedPlan: NonNullable<ModelPlanCandidate["strategy"]> | "current-model" | "meterline";
   optimizedCost: number;
   strategySavings: Record<string, number>;
   strategiesApplied: Set<string>;
@@ -275,6 +284,7 @@ function optimizePlan(
 
   return {
     allocations: plan.allocations,
+    selectedPlan: plan.strategy ?? "current-model",
     optimizedCost,
     strategySavings,
     strategiesApplied,

@@ -5,7 +5,13 @@ import type {
   WorkloadInput,
   WorkloadLine,
 } from "../schemas";
-import type { AnalysisResult, Recommendation } from "../../types/analysis";
+import type {
+  AnalysisResult,
+  Recommendation,
+  SelectedModel,
+  SelectedPlanType,
+  CostBreakdown,
+} from "../../types/analysis";
 import type { QualityRequirement, TaskType } from "../../types/model";
 
 export type EngineInputs = {
@@ -78,6 +84,8 @@ export type Candidate = {
 
 export type WorkloadPlan = {
   line: WorkloadLine;
+  selectedPlan: SelectedPlanType;
+  selectedModels: SelectedModel[];
   baselineCost: number;
   optimizedCost: number;
   recommendations: Recommendation[];
@@ -265,22 +273,17 @@ export function buildAnalysisResult(
     "prompt-caching",
     "committed-capacity",
   ] as const;
-  const strategyBreakdown = strategyNames.map((strategy) => {
-    const savings = plans.reduce(
-      (sum, plan) => sum + (plan.strategySavings[strategy] ?? 0),
-      0,
-    );
-    return {
+  const strategyBreakdown = createStrategyBreakdown(
+    strategyNames.map((strategy) => ({
       strategy,
-      monthlySavings: savings,
-      explanation: strategyExplanation(
-        strategy,
-        plans.some((plan) => plan.strategiesApplied.has(strategy)),
-        options,
+      monthlySavings: plans.reduce(
+        (sum, plan) => sum + (plan.strategySavings[strategy] ?? 0),
+        0,
       ),
       applied: plans.some((plan) => plan.strategiesApplied.has(strategy)),
-    };
-  });
+    })),
+    options,
+  );
   const totalContributions = strategyBreakdown.reduce((sum, item) => sum + item.monthlySavings, 0);
   const reconciliationDelta = monthlySavings - totalContributions;
   const reconciliationTolerance = Math.max(1, currentMonthlyCost) * 1e-12;
@@ -306,12 +309,22 @@ export function buildAnalysisResult(
     workloadBreakdown: plans.map((plan) => ({
       workloadId: plan.line.id,
       workloadName: plan.line.workloadName,
+      selectedPlan: plan.selectedPlan,
+      selectedModels: plan.selectedModels,
       currentMonthlyCost: plan.baselineCost,
       optimizedMonthlyCost: plan.optimizedCost,
       monthlySavings: reconcileSavings(plan.baselineCost, plan.optimizedCost),
       savingsPercentage: plan.baselineCost === 0 ? 0 : (
         reconcileSavings(plan.baselineCost, plan.optimizedCost) / plan.baselineCost
       ) * 100,
+      strategyBreakdown: createStrategyBreakdown(
+        strategyNames.map((strategy) => ({
+          strategy,
+          monthlySavings: plan.strategySavings[strategy] ?? 0,
+          applied: plan.strategiesApplied.has(strategy),
+        })),
+        options,
+      ),
       recommendations: plan.recommendations,
       reasoning: plan.reasoning,
       warnings: plan.warnings,
@@ -332,8 +345,24 @@ export function buildAnalysisResult(
   };
 }
 
+function createStrategyBreakdown(
+  contributions: Array<{
+    strategy: CostBreakdown["strategy"];
+    monthlySavings: number;
+    applied: boolean;
+  }>,
+  options: EngineOptions,
+): CostBreakdown[] {
+  return contributions.map(({ strategy, monthlySavings, applied }) => ({
+    strategy,
+    monthlySavings,
+    explanation: strategyExplanation(strategy, applied, options),
+    applied,
+  }));
+}
+
 function strategyExplanation(
-  strategy: string,
+  strategy: CostBreakdown["strategy"],
   applied: boolean,
   options: EngineOptions,
 ): string {

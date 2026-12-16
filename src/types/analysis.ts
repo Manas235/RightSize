@@ -28,13 +28,29 @@ export type CostBreakdown = {
   applied: boolean;
 };
 
+export type SelectedPlanType =
+  | "current-model"
+  | "model-replacement"
+  | "intelligent-routing"
+  | "meterline";
+
+export type SelectedModel = {
+  modelId: string;
+  provider: string;
+  modelName: string;
+  requestShare: number;
+};
+
 export type WorkloadCostBreakdown = {
   workloadId: string;
   workloadName: string;
+  selectedPlan: SelectedPlanType;
+  selectedModels: SelectedModel[];
   currentMonthlyCost: number;
   optimizedMonthlyCost: number;
   monthlySavings: number;
   savingsPercentage: number;
+  strategyBreakdown: CostBreakdown[];
   recommendations: Recommendation[];
   reasoning: string[];
   warnings: string[];

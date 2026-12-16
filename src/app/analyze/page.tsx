@@ -3,9 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, Info, Plus, RotateCcw, Save } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import modelsCatalogue from "@/data/models.json";
 import { Brand } from "@/components/Brand";
 import { WorkloadCard } from "@/components/WorkloadCard";
+import { WorkloadIntake } from "@/components/WorkloadIntake";
+import { saveStoredAnalysis } from "@/lib/results-state";
 import {
   addWorkloadLine,
   calculateWorkloadTotals,
@@ -28,6 +31,7 @@ import {
 import type { WorkloadLine } from "@/types/workload";
 
 export default function AnalyzePage() {
+  const router = useRouter();
   const [lines, setLines] = useState<WorkloadLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [storageNotice, setStorageNotice] = useState<string | null>(null);
@@ -131,13 +135,16 @@ export default function AnalyzePage() {
     }
     try {
       const analysis = analyzeWorkload(result.data);
-      const appliedStrategies = analysis.strategyBreakdown.filter((strategy) => strategy.applied);
-      const strategySummary = appliedStrategies.length > 0
-        ? appliedStrategies.map((strategy) => strategy.explanation).join(" ")
-        : "No lower-cost strategy was applicable.";
-      setSubmittedNotice(
-        `Analysis complete. Estimated monthly cost: ${formatCurrency(analysis.currentMonthlyCost)} before optimization and ${formatCurrency(analysis.optimizedMonthlyCost)} after; estimated savings: ${formatCurrency(analysis.monthlySavings)} monthly (${formatCurrency(analysis.annualSavings)} annual). ${strategySummary} ${analysis.warnings.length > 0 ? `${analysis.warnings.length} pricing or optimization limitation${analysis.warnings.length === 1 ? "" : "s"} noted.` : "No pricing limitations were noted."}`,
-      );
+      try {
+        saveStoredAnalysis(window.localStorage, result.data, analysis);
+      } catch (error) {
+        const detail = error instanceof Error
+          ? error.message
+          : "Browser storage did not accept the saved analysis.";
+        setSubmittedNotice(`Analysis was calculated but could not be saved for the results page: ${detail}`);
+        return;
+      }
+      router.push("/results");
     } catch (error) {
       if (error instanceof CostEngineError) {
         setSubmittedNotice(`Analysis could not be completed: ${error.message}`);
@@ -202,6 +209,13 @@ export default function AnalyzePage() {
           </div>
         )}
 
+        <WorkloadIntake
+          onAdd={(line) => {
+            clearAnalysisFeedback();
+            setLines((current) => [...current, line]);
+          }}
+        />
+
         <section className="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Workload totals">
           <TotalCard label="Workloads" value={totals.workloadCount.toLocaleString()} />
           <TotalCard label="Monthly requests" value={totals.requests.toLocaleString()} />
@@ -254,7 +268,7 @@ export default function AnalyzePage() {
             type="button"
             onClick={handleAnalyze}
             disabled={!canAnalyze}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-colors hover:bg-[#818CF8] disabled:cursor-not-allowed disabled:bg-[#263247] disabled:text-[#94A3B8] disabled:shadow-none"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-colors hover:bg-[#5659D8] disabled:cursor-not-allowed disabled:bg-[#263247] disabled:text-[#94A3B8] disabled:shadow-none"
           >
             Analyze my LLM costs
           </button>
@@ -277,12 +291,4 @@ function TotalCard({ label, value }: { label: string; value: string }) {
       <p className="mt-2 text-xl font-semibold text-[#F8FAFC]">{value}</p>
     </div>
   );
-}
-
-function formatCurrency(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
 }

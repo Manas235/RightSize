@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Trash2 } from "lucide-react";
+import { useId } from "react";
 import type { WorkloadLine } from "@/types/workload";
 import { getModelsForProvider } from "@/lib/workload-state";
 import modelsCatalogue from "@/data/models.json";
@@ -31,6 +32,8 @@ export function WorkloadCard({
   onDuplicate,
   onRemove,
 }: WorkloadCardProps) {
+  const fieldIdPrefix = useId();
+  const fieldId = (name: string) => `${fieldIdPrefix}-${name}`;
   const models = getModelsForProvider(line.currentProvider);
   const selectedModel = models.find((model) => model.id === line.currentModel);
 
@@ -93,8 +96,9 @@ export function WorkloadCard({
       </div>
 
       <div className="grid gap-5 p-5 sm:p-6 lg:grid-cols-2">
-        <Field label="Workload name" required error={errors.workloadName}>
+        <Field id={fieldId("workload-name")} label="Workload name" required error={errors.workloadName}>
           <input
+            id={fieldId("workload-name")}
             type="text"
             value={line.workloadName}
             maxLength={120}
@@ -104,8 +108,9 @@ export function WorkloadCard({
           />
         </Field>
 
-        <Field label="LLM provider" required error={errors.currentProvider}>
+        <Field id={fieldId("provider")} label="LLM provider" required error={errors.currentProvider}>
           <select
+            id={fieldId("provider")}
             value={line.currentProvider}
             onChange={(event) =>
               updateProvider(event.target.value as WorkloadLine["currentProvider"])
@@ -118,8 +123,9 @@ export function WorkloadCard({
           </select>
         </Field>
 
-        <Field label="LLM model" required error={errors.currentModel}>
+        <Field id={fieldId("model")} label="LLM model" required error={errors.currentModel}>
           <select
+            id={fieldId("model")}
             value={line.currentModel}
             onChange={(event) => updateField("currentModel", event.target.value)}
             className="form-control"
@@ -142,12 +148,14 @@ export function WorkloadCard({
         </Field>
 
         <Field
+          id={fieldId("task-type")}
           label="Task type"
           required
           helper="Choose the primary workload behavior."
           error={errors.taskType}
         >
           <select
+            id={fieldId("task-type")}
             value={line.taskType}
             onChange={(event) => updateField("taskType", event.target.value as WorkloadLine["taskType"])}
             className="form-control"
@@ -158,8 +166,9 @@ export function WorkloadCard({
           </select>
         </Field>
 
-        <Field label="Monthly requests" required error={errors.monthlyRequests}>
+        <Field id={fieldId("monthly-requests")} label="Monthly requests" required error={errors.monthlyRequests}>
           <input
+            id={fieldId("monthly-requests")}
             type="number"
             min={0}
             max={1_000_000_000}
@@ -170,8 +179,9 @@ export function WorkloadCard({
           />
         </Field>
 
-        <Field label="Average input tokens / request" required helper="0–10,000,000 tokens." error={errors.averageInputTokens}>
+        <Field id={fieldId("average-input")} label="Average input tokens / request" required helper="0–10,000,000 tokens." error={errors.averageInputTokens}>
           <input
+            id={fieldId("average-input")}
             type="number"
             min={0}
             max={10_000_000}
@@ -183,8 +193,9 @@ export function WorkloadCard({
           {inputWarning && <p className="mt-2 text-xs text-[#F59E0B]">{inputWarning}</p>}
         </Field>
 
-        <Field label="Average output tokens / request" required helper="0–10,000,000 tokens." error={errors.averageOutputTokens}>
+        <Field id={fieldId("average-output")} label="Average output tokens / request" required helper="0–10,000,000 tokens." error={errors.averageOutputTokens}>
           <input
+            id={fieldId("average-output")}
             type="number"
             min={0}
             max={10_000_000}
@@ -196,8 +207,9 @@ export function WorkloadCard({
           {outputWarning && <p className="mt-2 text-xs text-[#F59E0B]">{outputWarning}</p>}
         </Field>
 
-        <Field label="Quality requirement" required error={errors.qualityRequirement}>
+        <Field id={fieldId("quality")} label="Quality requirement" required error={errors.qualityRequirement}>
           <select
+            id={fieldId("quality")}
             value={line.qualityRequirement}
             onChange={(event) => updateField("qualityRequirement", event.target.value as WorkloadLine["qualityRequirement"])}
             className="form-control"
@@ -208,9 +220,10 @@ export function WorkloadCard({
           </select>
         </Field>
 
-        <Field label="Repeated prompt prefix" required helper="A workload estimate from 0–100%; not assumed to equal cache hit rate." error={errors.repeatedPromptPrefixPercentage}>
+        <Field id={fieldId("repeated-prefix")} label="Repeated prompt prefix" required helper="A workload estimate from 0–100%; not assumed to equal cache hit rate." error={errors.repeatedPromptPrefixPercentage}>
           <div className="relative">
             <input
+              id={fieldId("repeated-prefix")}
               type="number"
               min={0}
               max={100}
@@ -223,9 +236,10 @@ export function WorkloadCard({
           </div>
         </Field>
 
-        <Field label="Batchable requests" required helper="Requests that may tolerate asynchronous batch processing, 0–100%." error={errors.batchableRequestPercentage}>
+        <Field id={fieldId("batchable-requests")} label="Batchable requests" required helper="Requests that may tolerate asynchronous batch processing, 0–100%." error={errors.batchableRequestPercentage}>
           <div className="relative">
             <input
+              id={fieldId("batchable-requests")}
               type="number"
               min={0}
               max={100}
@@ -243,12 +257,14 @@ export function WorkloadCard({
 }
 
 function Field({
+  id,
   label,
   required,
   helper,
   error,
   children,
 }: {
+  id: string;
   label: string;
   required?: boolean;
   helper?: string;
@@ -257,7 +273,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-medium text-[#CBD5E1]">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-[#CBD5E1]">
         {label}
         {required && <span className="ml-1 text-[#F59E0B]" aria-label="required">*</span>}
       </label>

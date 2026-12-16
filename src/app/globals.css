@@ -94,6 +94,32 @@ textarea {
   border: 1px solid var(--border);
 }
 
+.secondary-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: rgba(17, 24, 39, 0.75);
+  padding: 0.5rem 0.75rem;
+  color: #cbd5e1;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: #475569;
+  background: #111827;
+  color: #f8fafc;
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+}
+
 .form-control {
   width: 100%;
   min-height: 44px;

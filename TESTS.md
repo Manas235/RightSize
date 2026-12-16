@@ -60,10 +60,63 @@ baseline = 100 × 1,000 × $10 / 1,000,000 = $1.00/month
 
 An eligible synthetic alternative at `$2 / 1M input tokens` costs `$0.20/month`, saving `$0.80/month` or 80%. These values demonstrate the formula only; they are not production prices or a customer forecast.
 
-## Final audit validation
+## Phase 6 final audit validation (before Phase 7)
 
 - `npx.cmd tsc --noEmit`: passed.
 - `npx.cmd eslint .`: passed without warnings.
 - `npx.cmd vitest run`: passed, **70 tests across 4 files**.
 - `npm.cmd run build`: passed; `/`, `/_not-found`, and `/analyze` were statically generated.
 - `git diff --check`: passed.
+
+## Phase 7 results dashboard coverage
+
+`tests/results-state.test.ts` contains 17 focused cases covering USD and percentage formatting, exact savings-message thresholds, non-finite display input, signed strategy contribution percentages, versioned result persistence, missing/corrupted/outdated data, workload/result mismatch, storage clearing, zero-cost and zero-savings results, selected model allocations, multiple-workload summaries, contribution reconciliation, and avoiding workload names in copied summaries.
+
+The dashboard recalculates restored results from validated workload inputs. Chart tables expose the underlying current/optimized workload costs and signed strategy contributions to assistive technology. See the final validation results below.
+
+## Phase 7 final validation
+
+- `npx.cmd tsc --noEmit`: passed after the production build generated the current Next.js route types; the earlier concurrent invocation raced with type generation and was rerun successfully.
+- `npx.cmd eslint .`: passed.
+- `npx.cmd vitest run`: passed, **87 tests across 5 files**.
+- `npm.cmd run build`: passed; `/`, `/_not-found`, `/analyze`, and `/results` were statically generated.
+- `git diff --check`: passed.
+- Browser verification: direct `/results` navigation showed the empty state; Analyze-to-results flow, refresh restoration, workload editing, expand/collapse, recalculation, and summary copying worked. At a 390px viewport, the rendered document had no horizontal overflow.
+
+## Phase 8 backend and public-report coverage
+
+`tests/phase-eight.test.ts` initially contained 14 focused tests covering bounded/strict intake requests, explicit nulls for unprovided workload values, numeric bounds, production-model matching and rejection of unknown/preview/mismatched model suggestions, explicit public-report consent, strict report payloads, the 30-day expiry interval, bearer-token shape and hashing, report creation response validation, JSON body size/content-type/parsing guards, same-origin mutation checks, and trusted external-origin comparison behind a reverse proxy.
+
+The public report API intentionally accepts workload input rather than a client-provided `AnalysisResult`; report creation revalidates the input against the production catalogue and recalculates through the deterministic engine before storing. Retrieval revalidates the stored envelope and expiry. The test suite does not call Gemini or Supabase; live service behavior requires server credentials and the Phase 8 SQL migration to be configured.
+
+
+### Phase 8 configuration and execution
+
+Copy the blank keys from `.env.example` into a local server-only environment file. Configure `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`, `APP_ORIGIN`, and `TRUSTED_PROXY_SECRET`.
+
+Never commit actual credentials or use `NEXT_PUBLIC_` prefixes for secrets. Apply all three Supabase migrations in chronological order. Configure the production proxy to authenticate trusted client-IP headers and enable host-level rate limiting.
+Run the same five validation commands listed above. Without configured credentials and migration, the backend routes intentionally fail closed; unit tests exercise deterministic schemas and guards, not live upstream services or the deployed Postgres migration.
+
+### Phase 8 final validation
+
+- `npx.cmd tsc --noEmit`: passed.
+- `npx.cmd eslint .`: passed without warnings.
+- `npx.cmd vitest run`: passed, **101 tests across 6 files**.
+- `npm.cmd run build`: passed; `/api/reports`, `/api/reports/[token]`, `/api/workloads/interpret`, and `/reports/[token]` were included as dynamic routes.
+- Browser verification: `/analyze` displayed the intake and required the description; a test request returned the expected explicit missing-configuration response (`RATE_LIMIT_SECRET`) before any Gemini request. At a 390px viewport, the page had no horizontal overflow. An invalid public token showed the unavailable state without exposing report data.
+- The Supabase migration and live Gemini/Supabase interactions were not executed because this workspace has no configured service credentials/project.
+
+## Final QA audit — 2026-12-16
+
+- TypeScript, ESLint, production build and Git diff checks passed.
+- Vitest: 109 tests passed across six test files.
+- Added regression coverage for daily AI budget calculations, stale and unknown pricing, proxy authentication, canonical-origin validation and spoofed-header rejection.
+- Analyze and Results responsive checks at 390px, 768px and 1280px showed no horizontal overflow.
+- Production Lighthouse 13.8 results:
+  - Analyze: Performance 98, Accessibility 100, Best Practices 100.
+  - Results empty state: Performance 90, Accessibility 100, Best Practices 100.
+  - Landing page: Accessibility 100.
+- Implemented atomic daily AI budget reservations with a $5 UTC daily limit.
+- Improved workload form accessibility and CTA color contrast.
+- Live Gemini, Supabase migrations, trusted-proxy configuration and scheduled cleanup remain unverified pending deployment.
+- Full responsive coverage and populated Results Lighthouse verification remain pending.

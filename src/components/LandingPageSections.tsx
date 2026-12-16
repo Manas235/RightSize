@@ -171,7 +171,7 @@ export function Strategies() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#263247] text-[#818CF8]">
                     <Icon aria-hidden="true" size={18} />
                   </span>
-                  <span className="font-mono text-xs text-[#64748B]">{strategy.number}</span>
+                  <span className="font-mono text-xs text-[#94A3B8]">{strategy.number}</span>
                 </div>
                 <h3 className="mt-6 text-lg font-semibold leading-7 text-[#F8FAFC]">{strategy.title}</h3>
                 <p className="mt-3 text-sm leading-7 text-[#94A3B8]">{strategy.text}</p>
@@ -275,7 +275,7 @@ export function FinalCTA() {
           </p>
           <Link
             href="/analyze"
-            className="mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-[#6366F1] px-5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(99,102,241,0.22)] transition-all hover:bg-[#818CF8]"
+            className="mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(99,102,241,0.22)] transition-all hover:bg-[#5659D8]"
           >
             Analyze my LLM costs
             <ArrowRight aria-hidden="true" size={17} />

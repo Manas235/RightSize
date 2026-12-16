@@ -34,7 +34,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/analyze"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-all hover:bg-[#818CF8]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-all hover:bg-[#5659D8]"
               >
                 Analyze my LLM costs
                 <ArrowRight aria-hidden="true" size={17} />
