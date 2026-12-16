@@ -93,3 +93,27 @@ textarea {
   background: rgba(17, 24, 39, 0.88);
   border: 1px solid var(--border);
 }
+
+.form-control {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #263247;
+  border-radius: 8px;
+  background: #080d19;
+  color: #f8fafc;
+  padding: 0.625rem 0.75rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-control::placeholder {
+  color: #64748b;
+}
+
+.form-control:hover {
+  border-color: #475569;
+}
+
+.form-control:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
