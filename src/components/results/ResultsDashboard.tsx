@@ -40,7 +40,7 @@ import type {
   WorkloadCostBreakdown,
 } from "@/types/analysis";
 import { Brand } from "@/components/Brand";
-import { ResultsCharts } from "@/components/results/ResultsCharts";
+import { LazyResultsCharts } from "@/components/results/LazyResultsCharts";
 import {
   publicReportCreatedSchema,
   PUBLIC_REPORT_TTL_DAYS,
@@ -536,7 +536,7 @@ export function ResultsDashboard() {
         </section>
 
         <div className="mt-10">
-          <ResultsCharts result={result} />
+          <LazyResultsCharts result={result} />
         </div>
 
         <section className="mt-11" aria-labelledby="strategy-heading">
@@ -627,7 +627,7 @@ export function ResultsDashboard() {
               </ul>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#64748B]">
+          <p className="mt-4 text-xs leading-5 text-[#94A3B8]">
             Estimates use workload averages and documented catalogue pricing. They are not guaranteed savings, provider quotes, or verified workload-specific model performance.
           </p>
         </section>
@@ -672,7 +672,7 @@ function MetricCard({
       <p className={`mt-3 break-words text-xl font-semibold tracking-tight sm:text-2xl ${accent ? "text-[#10B981]" : "text-[#F8FAFC]"}`}>
         {value}
       </p>
-      {note && <p className="mt-2 text-[11px] leading-4 text-[#64748B]">{note}</p>}
+      {note && <p className="mt-2 text-[11px] leading-4 text-[#94A3B8]">{note}</p>}
     </article>
   );
 }
@@ -867,7 +867,7 @@ function SummaryMetric({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] uppercase tracking-wide text-[#64748B]">{label}</p>
+      <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">{label}</p>
       <p className={`mt-1 break-words text-sm font-semibold ${accent ? "text-[#10B981]" : "text-[#F8FAFC]"}`}>
         {value}
       </p>

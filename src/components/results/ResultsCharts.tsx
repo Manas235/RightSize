@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import {
   Bar,
   BarChart,
@@ -43,23 +44,23 @@ function formatShortName(value: string | number): string {
 }
 
 export function ResultsCharts({ result }: { result: AnalysisResult }) {
-  const comparisonRows = [
+  const comparisonRows = useMemo(() => [
     { label: "Current monthly cost", amount: result.currentMonthlyCost },
     { label: "Optimized monthly cost", amount: result.optimizedMonthlyCost },
-  ];
-  const strategyRows = result.strategyBreakdown.map((item) => ({
+  ], [result.currentMonthlyCost, result.optimizedMonthlyCost]);
+  const strategyRows = useMemo(() => result.strategyBreakdown.map((item) => ({
     label: strategyLabels[item.strategy],
     amount: item.monthlySavings,
     contributionPercentage: getContributionPercentage(
       item.monthlySavings,
       result.monthlySavings,
     ),
-  }));
-  const workloadRows = result.workloadBreakdown.map((item) => ({
+  })), [result.strategyBreakdown, result.monthlySavings]);
+  const workloadRows = useMemo(() => result.workloadBreakdown.map((item) => ({
     label: item.workloadName,
     current: item.currentMonthlyCost,
     optimized: item.optimizedMonthlyCost,
-  }));
+  })), [result.workloadBreakdown]);
 
   return (
     <section aria-labelledby="visual-analysis-heading">
