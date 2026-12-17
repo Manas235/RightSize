@@ -55,7 +55,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Provide a workload description of 10–2,000 characters." }, { status: 400 });
     }
     if (error instanceof ServerConfigurationError || error instanceof RateLimitUnavailableError) {
-      return NextResponse.json({ error: error.message }, { status: 503 });
+      return NextResponse.json(
+        { error: "The service is temporarily unavailable." },
+        { status: 503 },
+      );
     }
     if (error instanceof AIDailyBudgetExceededError) {
       return NextResponse.json(

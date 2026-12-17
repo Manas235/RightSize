@@ -9,3 +9,21 @@ export function isRequestWithinLimit(requestCount: number, limit: number): boole
     limit > 0 &&
     requestCount <= limit;
 }
+
+export function safeRateLimitDiagnostic(
+  code: string,
+  scope: string,
+  mode: string,
+) {
+  const allowedModes = [
+    "vercel",
+    "reverse-proxy",
+    "default-reverse-proxy",
+  ];
+
+  return {
+    code,
+    scope,
+    mode: allowedModes.includes(mode) ? mode : "unknown",
+  };
+}

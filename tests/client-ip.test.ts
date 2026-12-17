@@ -3,6 +3,8 @@ import {
   getTrustedProxyClientAddress,
   getVercelClientAddress,
   canonicalizeIpAddress,
+  inspectVercelClientAddress,
+  ClientIpResolutionError,
   resolveRequestClientAddress,
 } from "../src/lib/http-validation";
 
@@ -38,6 +40,35 @@ describe("production client-IP detection", () => {
       }),
       { NODE_ENV: "production", CLIENT_IP_MODE: "vercel", VERCEL: "1" },
     )).toThrow();
+  });
+
+  it("returns sanitized Vercel IP diagnostic codes", () => {
+    expect(inspectVercelClientAddress(new Headers()))
+      .toEqual({ address: null, code: "missing_ip_headers" });
+    expect(inspectVercelClientAddress(new Headers({
+      "x-vercel-forwarded-for": "not-an-ip",
+    })))
+      .toEqual({ address: null, code: "malformed_ip_header" });
+    expect(inspectVercelClientAddress(new Headers({
+      "x-vercel-forwarded-for": "203.0.113.42",
+      "x-forwarded-for": "198.51.100.10",
+    })))
+      .toEqual({ address: null, code: "conflicting_ip_headers" });
+  });
+
+  it("distinguishes missing Vercel deployment markers", () => {
+    try {
+      resolveRequestClientAddress(
+        new Request("https://tokenwise.example/api", {
+          headers: { "x-vercel-forwarded-for": "203.0.113.42" },
+        }),
+        { NODE_ENV: "production", CLIENT_IP_MODE: "vercel" },
+      );
+      throw new Error("Expected resolution to fail.");
+    } catch (error) {
+      expect(error).toBeInstanceOf(ClientIpResolutionError);
+      expect((error as ClientIpResolutionError).code).toBe("vercel_marker_missing");
+    }
   });
 
   it("rejects unsupported client-IP modes", () => {

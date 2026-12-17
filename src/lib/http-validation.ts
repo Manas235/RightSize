@@ -90,6 +90,62 @@ export function getVercelClientAddress(headers: Headers): string | null {
   return candidates[0];
 }
 
+export type VercelIpDiagnosticCode =
+  | "missing_ip_headers"
+  | "comma_separated_ip_header"
+  | "malformed_ip_header"
+  | "conflicting_ip_headers";
+
+export type VercelIpResolution =
+  | { address: string; code: null }
+  | { address: null; code: VercelIpDiagnosticCode };
+
+export function inspectVercelClientAddress(
+  headers: Headers,
+): VercelIpResolution {
+  const vercelForwarded = headers.get("x-vercel-forwarded-for")?.trim();
+  const forwarded = headers.get("x-forwarded-for")?.trim();
+
+  if (!vercelForwarded && !forwarded) {
+    return { address: null, code: "missing_ip_headers" };
+  }
+  if ((vercelForwarded?.includes(",") ?? false) ||
+      (forwarded?.includes(",") ?? false)) {
+    return { address: null, code: "comma_separated_ip_header" };
+  }
+
+  const candidates = [vercelForwarded, forwarded]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => canonicalizeIpAddress(value));
+  if (candidates.some((value) => value === null)) {
+    return { address: null, code: "malformed_ip_header" };
+  }
+  if (new Set(candidates).size > 1) {
+    return { address: null, code: "conflicting_ip_headers" };
+  }
+  return { address: candidates[0] as string, code: null };
+}
+
+export class ClientIpResolutionError extends Error {
+  constructor(
+    readonly code:
+      | "missing_ip_headers"
+      | "malformed_ip_header"
+      | "comma_separated_ip_header"
+      | "conflicting_ip_headers"
+      | "vercel_marker_missing"
+      | "vercel_mode_outside_vercel"
+      | "unsupported_client_ip_mode"
+      | "missing_proxy_auth"
+      | "invalid_proxy_auth"
+      | "missing_proxy_ip"
+      | "malformed_proxy_ip",
+  ) {
+    super("Client IP could not be resolved.");
+    this.name = "ClientIpResolutionError";
+  }
+}
+
 export function canonicalizeIpAddress(value: string | null): string | null {
   const address = value?.trim();
   if (!address || address.includes(",") || /\s/.test(address)) return null;
@@ -160,26 +216,41 @@ export function resolveRequestClientAddress(
   const clientIpMode = env.CLIENT_IP_MODE?.trim().toLowerCase();
   if (clientIpMode === "vercel") {
     if (env.VERCEL !== "1") {
-      throw new Error("Vercel client-IP mode is enabled outside a Vercel environment.");
+      throw new ClientIpResolutionError(
+        env.VERCEL ? "vercel_mode_outside_vercel" : "vercel_marker_missing",
+      );
     }
-    const address = getVercelClientAddress(request.headers);
-    if (!address) {
-      throw new Error("A unique valid Vercel platform client IP is unavailable.");
-    }
-    return address;
+    const resolved = inspectVercelClientAddress(request.headers);
+    if (resolved.address) return resolved.address;
+    if (resolved.code) throw new ClientIpResolutionError(resolved.code);
+    throw new ClientIpResolutionError("missing_ip_headers");
   }
 
   if (clientIpMode && clientIpMode !== "reverse-proxy") {
-    throw new Error("Unsupported client-IP deployment mode.");
+    throw new ClientIpResolutionError("unsupported_client_ip_mode");
   }
 
+  const expectedSecret = env.TRUSTED_PROXY_SECRET?.trim() ?? "";
+  const suppliedSecret = request.headers
+    .get("x-tokenwise-proxy-auth")?.trim() ?? "";
+  if (!expectedSecret) {
+    throw new ClientIpResolutionError("missing_proxy_auth");
+  }
+  if (!suppliedSecret) {
+    throw new ClientIpResolutionError("missing_proxy_auth");
+  }
+  const proxyIpHeader = request.headers.get("x-real-ip");
+  if (!proxyIpHeader?.trim()) {
+    throw new ClientIpResolutionError("missing_proxy_ip");
+  }
+  if (!canonicalizeIpAddress(proxyIpHeader)) {
+    throw new ClientIpResolutionError("malformed_proxy_ip");
+  }
   const address = getTrustedProxyClientAddress(
     request.headers,
-    env.TRUSTED_PROXY_SECRET?.trim() ?? "",
+    expectedSecret,
   );
-  if (!address) {
-    throw new Error("Trusted proxy authentication or canonical client IP is unavailable.");
-  }
+  if (!address) throw new ClientIpResolutionError("invalid_proxy_auth");
   return address;
 }
 

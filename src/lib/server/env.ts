@@ -1,7 +1,7 @@
 import "server-only";
 
 export class ServerConfigurationError extends Error {
-  constructor(variable: string) {
+  constructor(readonly variable: string) {
     super(`Server configuration is missing ${variable}.`);
     this.name = "ServerConfigurationError";
   }
