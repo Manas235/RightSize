@@ -45,6 +45,7 @@ import {
   publicReportCreatedSchema,
   PUBLIC_REPORT_TTL_DAYS,
 } from "@/lib/public-report-schema";
+import { LeadCaptureForm } from "@/components/results/LeadCaptureForm";
 
 type DashboardState =
   | { kind: "loading" }
@@ -504,7 +505,7 @@ export function ResultsDashboard() {
             {savingsMessage.description}
           </p>
           {savingsMessage.kind === "consultation" ? (
-            <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="mt-5">
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs uppercase tracking-wide text-[#94A3B8]">Technical optimization contribution</dt>
@@ -515,21 +516,17 @@ export function ResultsDashboard() {
                   <dd className="mt-1 font-semibold text-[#10B981]">{formatCurrency(meterlineSavings)} / month</dd>
                 </div>
               </dl>
-              <div>
-                <button type="button" disabled className="secondary-button cursor-not-allowed opacity-60">
-                  Meterline consultation booking unavailable
-                </button>
-                <p className="mt-2 max-w-md text-xs leading-5 text-[#94A3B8]">
-                  This placeholder does not collect contact details or submit a lead. The assumed discount is not a verified Meterline or provider offer.
-                </p>
-              </div>
+              <p className="mt-4 max-w-3xl text-sm leading-6 text-[#CBD5E1]">
+                Request a follow-up about the estimated consultation opportunity. This is not a booking or confirmation, and the Meterline discount remains an unverified assignment assumption.
+              </p>
+              <LeadCaptureForm ctaType="meterline-consultation" workloadInput={state.stored.workloadInput} />
             </div>
           ) : savingsMessage.kind === "limited" ? (
             <div className="mt-4">
-              <button type="button" disabled className="secondary-button cursor-not-allowed opacity-60">
-                Price-drop notifications unavailable
-              </button>
-              <p className="mt-2 text-xs text-[#94A3B8]">Notification signup is not implemented and no personal information is collected.</p>
+              <p className="max-w-3xl text-sm leading-6 text-[#CBD5E1]">
+                Register for future price-drop updates. TokenWise will send a relevant read-only report link where delivery is available; this does not guarantee a discount or future price change.
+              </p>
+              <LeadCaptureForm ctaType="price-drop" workloadInput={state.stored.workloadInput} />
             </div>
           ) : (
             <p className="mt-3 text-xs leading-5 text-[#94A3B8]">

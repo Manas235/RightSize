@@ -72,17 +72,51 @@ model pricing catalogue and deterministic cost engine.
 - GitHub CLI credential configuration issues.
 - Ensuring optimization strategies do not produce overlapping savings.
 - Live Gemini and Supabase validation requires project credentials and migration setup that were not available in this workspace.
-- Live integration still requires a production proxy to set `x-real-ip` and `x-tokenwise-proxy-auth`, a configured canonical `APP_ORIGIN`, and all three Supabase migrations to be applied.
+- Live integration still requires a production proxy to set `x-real-ip` and `x-tokenwise-proxy-auth`, a configured canonical `APP_ORIGIN`, and the Supabase migrations to be applied.
 
 **Tomorrow:**
-
-
-
 - Configure Gemini and Supabase server-side credentials.
-- Apply all three Supabase migrations.
+- Apply all required Supabase migrations.
 - Verify production trusted-proxy compatibility and canonical-origin configuration.
 - Test live AI workload intake, public report creation, revocation, rate limiting, daily budget enforcement and scheduled cleanup.
 - Implement lead capture and transactional email functionality.
 - Implement dynamic Open Graph images and social sharing metadata.
 - Configure GitHub Actions CI and prepare Vercel deployment.
 - Complete remaining responsive checks and Lighthouse testing with populated results.
+
+## Day 3 — 2026-12-17
+**Hours worked:** 3.0 (approximate, so far).
+
+**Shipped today:**
+
+- Implemented and verified live Gemini workload interpretation with editable structured drafts.
+- Applied four Supabase migrations and completed public-report creation, persistence, expiration and revocation work.
+- Manually cleaned up expired report data.
+- Verified public-report creation rate-limit rejection and database-level $5 exact/over-limit reservation behavior using rollback.
+- Implemented lead capture for consultation and price-drop CTAs, duplicate-record prevention and Resend email failure handling.
+- Verified successful Resend delivery to the registered recipient and lead preservation after email failure.
+- Added dynamic report OG images and privacy headers for valid, invalid, revoked and expired report states.
+- Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests; live production verification remains pending.
+- Configured GitHub Actions CI using Node.js 24.
+- Automated validation: 132 tests across 10 files, TypeScript, ESLint, Next.js typegen, production build and `git diff --check` passed.
+- Incognito landing, analyzer, empty and populated Results pages rendered without visible hydration warnings; populated Results browser console showed no errors.
+- Shared public report was verified in Incognito mode with no visible console errors or hydration warnings.
+
+**Learned:**
+
+- Validating report and lead flows across Supabase and Resend independently.
+- Testing database budget boundaries with transactional rollback.
+- Generating privacy-sensitive dynamic social images from validated report data.
+- Using platform-controlled client-IP headers and canonicalizing equivalent IP representations.
+
+**Stuck on:**
+
+- Live Vercel deployment and production security verification remain pending.
+- Scheduled cleanup execution and GitHub-hosted CI execution require external verification.
+- E2E/concurrent budget cap, unrestricted Resend delivery and duplicate-email delivery remain pending.
+
+**Tomorrow:**
+
+- Deploy to Vercel only after scope approval and complete production spoofing/security verification.
+- Verify GitHub-hosted CI execution and scheduled cleanup.
+- Complete remaining end-to-end budget, email and production Lighthouse/social-preview checks.

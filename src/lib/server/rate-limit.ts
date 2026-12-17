@@ -4,6 +4,9 @@ import { createHmac } from "node:crypto";
 import { getRequestClientAddress } from "./http";
 import { getRequiredServerEnv } from "./env";
 import { createServiceSupabaseClient } from "./supabase";
+import {
+  boundedRetryAfterSeconds,
+} from "@/lib/rate-limit-utils";
 
 export class RateLimitUnavailableError extends Error {
   constructor(message = "Rate limiting is unavailable; the request was not processed.") {
@@ -49,7 +52,7 @@ export async function enforceRateLimit(
 
     return {
       allowed: result.allowed,
-      retryAfterSeconds: Math.max(1, Math.ceil(result.retry_after_seconds)),
+      retryAfterSeconds: boundedRetryAfterSeconds(result.retry_after_seconds),
     };
   } catch (error) {
     if (error instanceof RateLimitUnavailableError) throw error;

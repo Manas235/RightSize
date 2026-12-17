@@ -71,8 +71,116 @@ export function getTrustedProxyClientAddress(
     return null;
   }
 
-  const address = headers.get("x-real-ip")?.trim();
-  return address && isIP(address) !== 0 ? address : null;
+  return canonicalizeIpAddress(headers.get("x-real-ip"));
+}
+
+export function getVercelClientAddress(headers: Headers): string | null {
+  const vercelForwarded = headers.get("x-vercel-forwarded-for")?.trim();
+  const forwarded = headers.get("x-forwarded-for")?.trim();
+
+  if (!vercelForwarded && !forwarded) return null;
+  if ((vercelForwarded?.includes(",") ?? false) ||
+      (forwarded?.includes(",") ?? false)) return null;
+
+  const candidates = [vercelForwarded, forwarded]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => canonicalizeIpAddress(value));
+  if (candidates.some((value) => value === null)) return null;
+  if (new Set(candidates).size > 1) return null;
+  return candidates[0];
+}
+
+export function canonicalizeIpAddress(value: string | null): string | null {
+  const address = value?.trim();
+  if (!address || address.includes(",") || /\s/.test(address)) return null;
+  if (isIP(address) === 4) return address;
+  if (isIP(address) !== 6) return null;
+
+  let normalized = address.toLowerCase();
+  const dottedTail = normalized.match(/(?:^|:)(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (dottedTail) {
+    const octets = dottedTail[1].split(".").map((part) => Number(part));
+    if (octets.some((octet) => octet > 255)) return null;
+    const high = ((octets[0] << 8) | octets[1]).toString(16);
+    const low = ((octets[2] << 8) | octets[3]).toString(16);
+    const prefix = normalized.slice(0, normalized.length - dottedTail[1].length);
+    normalized = `${prefix}${high}:${low}`;
+  }
+
+  let hextets: string[];
+  if (normalized.includes("::")) {
+    const halves = normalized.split("::");
+    if (halves.length !== 2) return null;
+    const left = halves[0] ? halves[0].split(":") : [];
+    const right = halves[1] ? halves[1].split(":") : [];
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return null;
+    hextets = [...left, ...Array(missing).fill("0"), ...right];
+  } else {
+    hextets = normalized.split(":");
+    if (hextets.length !== 8) return null;
+  }
+  if (hextets.some((part) => !/^[0-9a-f]{1,4}$/.test(part))) return null;
+
+  const expanded = hextets.map((part) => Number.parseInt(part, 16).toString());
+  let bestStart = -1;
+  let bestLength = 0;
+  for (let start = 0; start < expanded.length;) {
+    if (expanded[start] !== "0") {
+      start += 1;
+      continue;
+    }
+    let end = start;
+    while (end < expanded.length && expanded[end] === "0") end += 1;
+    if (end - start > bestLength && end - start >= 2) {
+      bestStart = start;
+      bestLength = end - start;
+    }
+    start = end;
+  }
+
+  const canonicalHextets = hextets.map((part) =>
+    Number.parseInt(part, 16).toString(16),
+  );
+  if (bestStart < 0) return canonicalHextets.join(":");
+  const left = canonicalHextets.slice(0, bestStart).join(":");
+  const right = canonicalHextets.slice(bestStart + bestLength).join(":");
+  if (left && right) return `${left}::${right}`;
+  if (left) return `${left}::`;
+  if (right) return `::${right}`;
+  return "::";
+}
+
+export function resolveRequestClientAddress(
+  request: Request,
+  env: NodeJS.ProcessEnv,
+): string {
+  if (env.NODE_ENV === "development") return "local-development";
+
+  const clientIpMode = env.CLIENT_IP_MODE?.trim().toLowerCase();
+  if (clientIpMode === "vercel") {
+    if (env.VERCEL !== "1") {
+      throw new Error("Vercel client-IP mode is enabled outside a Vercel environment.");
+    }
+    const address = getVercelClientAddress(request.headers);
+    if (!address) {
+      throw new Error("A unique valid Vercel platform client IP is unavailable.");
+    }
+    return address;
+  }
+
+  if (clientIpMode && clientIpMode !== "reverse-proxy") {
+    throw new Error("Unsupported client-IP deployment mode.");
+  }
+
+  const address = getTrustedProxyClientAddress(
+    request.headers,
+    env.TRUSTED_PROXY_SECRET?.trim() ?? "",
+  );
+  if (!address) {
+    throw new Error("Trusted proxy authentication or canonical client IP is unavailable.");
+  }
+  return address;
 }
 
 function parseHttpOrigin(value: string): string | null {

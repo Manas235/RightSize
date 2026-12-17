@@ -178,7 +178,7 @@ Rates are selected conservatively across verified context thresholds and time-de
 
 After generation, usage metadata is converted to micro-USD and the reservation is settled; the unused amount is released. Missing or incomplete usage data consumes the full reservation. An over-reservation actual charge blocks subsequent application intake for that day. Budget accounting is global across application instances, not keyed to client IP.
 
-This is an app-level guard for calls through this intake endpoint, not a hard cap on an entire Google Cloud project: it cannot constrain other clients, provider price changes, taxes, or billing outside the reported usage fields. Live reservation/settlement behavior remains unverified until the Supabase budget migration is applied and configured.
+This is an app-level guard for calls through this intake endpoint, not a hard cap on an entire Google Cloud project: it cannot constrain other clients, provider price changes, taxes, or billing outside the reported usage fields. Live Gemini workload interpretation and editable structured drafts were verified on 2026-12-17. A database-level boundary test rejected an over-limit reservation and accepted an exact-limit reservation using a rolled-back transaction. End-to-end and concurrent budget-cap verification remains pending.
 
 ## User review and deterministic calculations
 
@@ -190,4 +190,4 @@ Only after a validated workload is added does TokenWise pass its data to the det
 
 No prompt-version history, iteration log, or live Gemini evaluation transcript is present in the inspected project files. This document therefore does not claim a particular sequence of prompt experiments or model-quality outcomes.
 
-Available implementation and test evidence covers request bounds, rejection of extra request properties, preservation of missing numeric values as `null`, rejection of out-of-range or extra response data, acceptance of an exact production model, and clearing of unknown, preview, or provider-mismatched model suggestions. The latest recorded overall test run passed **109 tests across six files**; these are automated local tests and do not establish that a live Gemini call succeeds.
+Available implementation and test evidence covers request bounds, rejection of extra request properties, preservation of missing numeric values as `null`, rejection of out-of-range or extra response data, acceptance of an exact production model, and clearing of unknown, preview, or provider-mismatched model suggestions. The latest recorded overall test run passed **132 tests across 10 files**. Live Gemini workload interpretation and editable drafts were verified; live deployment/concurrency coverage remains pending.

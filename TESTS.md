@@ -5,6 +5,7 @@
 Run from the repository root:
 
 ```powershell
+npx.cmd next typegen
 npx.cmd tsc --noEmit
 npx.cmd eslint .
 npx.cmd vitest run
@@ -90,14 +91,13 @@ The dashboard recalculates restored results from validated workload inputs. Char
 The public report API intentionally accepts workload input rather than a client-provided `AnalysisResult`; report creation revalidates the input against the production catalogue and recalculates through the deterministic engine before storing. Retrieval revalidates the stored envelope and expiry. The test suite does not call Gemini or Supabase; live service behavior requires server credentials and the Phase 8 SQL migration to be configured.
 
 
-### Phase 8 configuration and execution
+### Historical Phase 8 configuration and validation
 
-Copy the blank keys from `.env.example` into a local server-only environment file. Configure `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`, `APP_ORIGIN`, and `TRUSTED_PROXY_SECRET`.
+This section records earlier Phase 8 configuration and validation work, not the current 2026-12-17 integration run. Copy the blank keys from `.env.example` into a local server-only environment file. The current variable set includes `GEMINI_API_KEY`, `GEMINI_MODEL_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SECRET`, `APP_ORIGIN`, `CLIENT_IP_MODE`, `TRUSTED_PROXY_SECRET`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `PUBLIC_APP_URL`.
 
-Never commit actual credentials or use `NEXT_PUBLIC_` prefixes for secrets. Apply all three Supabase migrations in chronological order. Configure the production proxy to authenticate trusted client-IP headers and enable host-level rate limiting.
-Run the same five validation commands listed above. Without configured credentials and migration, the backend routes intentionally fail closed; unit tests exercise deterministic schemas and guards, not live upstream services or the deployed Postgres migration.
+Never commit actual credentials or use `NEXT_PUBLIC_` prefixes for secrets. Apply all four Supabase migrations in chronological order: `202612160001_phase8_backend.sql`, `202612160002_ai_daily_budget.sql`, `202612160003_scheduled_cleanup.sql`, and `202612170001_lead_capture.sql`. Configure the production proxy or direct Vercel client-IP mode and enable host-level rate limiting. Current backend routes fail closed without required configuration; unit tests do not replace live upstream or deployed migration verification.
 
-### Phase 8 final validation
+### Historical Phase 8 final validation
 
 - `npx.cmd tsc --noEmit`: passed.
 - `npx.cmd eslint .`: passed without warnings.
@@ -120,3 +120,37 @@ Run the same five validation commands listed above. Without configured credentia
 - Improved workload form accessibility and CTA color contrast.
 - Live Gemini, Supabase migrations, trusted-proxy configuration and scheduled cleanup remain unverified pending deployment.
 - Full responsive coverage and populated Results Lighthouse verification remain pending.
+
+## Client-IP ingress coverage
+
+`tests/client-ip.test.ts` covers successful full Vercel resolver configuration, Vercel IPv4/IPv6 addresses, IPv6 canonicalization, missing/malformed/ambiguous/conflicting Vercel IP headers, unsupported modes, spoofed forwarding headers, request-header attempts to activate Vercel mode, authenticated reverse-proxy behavior, invalid proxy authentication, and development fallback. Vercel and proxy IP resolution uses Node.js `isIP`, with canonicalized addresses used before rate-limit HMAC identity hashing. These are local automated checks; live Vercel spoofing and production ingress verification remain pending deployment.
+
+## Day 3 dynamic report cards and CI
+
+`tests/report-social.test.ts` covers 1200×630 social-card sizing, Open Graph and Twitter metadata, unavailable-report metadata behavior and PII exclusion. The public-report image route is dynamic and no-store, validates the bearer token and server-side report state, and renders only report-savings fields. Lead PII is not passed to the metadata or image route.
+
+CI is defined in `.github/workflows/ci.yml` for pushes to `main` and pull requests targeting `main`, using Node.js 24, npm caching, `npm ci`, Next.js type generation, TypeScript, ESLint, Vitest and production build. GitHub-hosted CI execution remains pending.
+
+## Current 2026-12-17 Day 3 validation
+
+- Latest complete automated suite: **132 tests across 10 test files**.
+- `npx.cmd next typegen`: passed.
+- `npx.cmd tsc --noEmit`: passed.
+- `npx.cmd eslint .`: passed.
+- `npx.cmd vitest run`: passed.
+- `npm.cmd run build`: passed; `/reports/[token]/opengraph-image` is included as a dynamic route.
+- `git diff --check`: passed.
+- Verified on 2026-12-17: live Gemini workload interpretation and editable structured drafts; four migrations applied; public report creation/persistence/expiration/revocation and creation rate-limit rejection; database-level exact/over-limit $5 budget boundary test using rollback; manual expired-report cleanup; consultation/price-drop CTAs, duplicate lead prevention, registered-recipient Resend delivery and email-failure lead preservation; dynamic high/low-savings OG images with valid 200 and invalid/revoked/expired 404 responses plus no-store/no-referrer/noindex headers; local automated Vercel client-IP compatibility and IPv6 canonicalization tests; incognito landing/analyzer/empty/populated Results rendering without visible hydration warnings and no populated-Results console errors; successful shared public report verification in Incognito mode with no visible console errors or hydration warnings.
+- Still pending: live Vercel deployment/security verification, GitHub-hosted CI execution, scheduled cleanup execution, end-to-end/concurrent budget verification, unrestricted Resend delivery with a verified domain, duplicate-email delivery verification, and production Lighthouse/social-preview verification.
+
+## Lead capture and transactional email coverage
+
+The lead-capture implementation is covered by focused local tests for:
+
+- Valid/invalid lead payloads, explicit consent and strict unknown-field rejection.
+- Email normalization and unique database duplicate recognition.
+- Server-calculated CTA threshold eligibility: consultation above $1,000 and price-drop below $50.
+- Resend success/failure response handling; provider failure and thrown network errors must not claim delivery.
+- Shared rate-limit retry-after bounds and inclusive limit handling.
+
+The lead API revalidates workloads against the catalogue and re-calculates savings before accepting a CTA. Public report creation, lead storage and email delivery are separate outcomes: a lead remains stored if report or email delivery fails, and the API may return 202 with `emailDelivered: false`. Live lead storage and registered-recipient Resend delivery were verified on 2026-12-17; unrestricted delivery with a verified domain and duplicate-email delivery remain pending.

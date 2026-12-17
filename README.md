@@ -23,6 +23,9 @@ Choosing an LLM based only on its headline input price can lead to misleading co
 - Optional Gemini workload-description intake. Gemini proposes structured fields only; users must review and complete them before adding a workload.
 - Consent-based public report creation, read-only viewing, and link revocation through Supabase-backed APIs.
 - Server-side shared rate limits, a global **$5 per UTC day** Gemini intake budget, and a scheduled expired-data cleanup migration.
+- Lead capture for high-savings consultation and low-savings price-drop CTAs, with validated PII fields, consent, server-calculated eligibility, Supabase persistence and Resend email delivery.
+- Dynamic 1200×630 Open Graph images and Twitter metadata for valid public reports, with no-store caching and report-state validation.
+- GitHub Actions CI configuration for push and pull-request validation using Node.js 24.
 
 Estimates are based on catalogue list prices and workload averages. They are not provider quotes, guaranteed savings, or verified workload-specific model performance.
 
@@ -111,6 +114,10 @@ Copy `.env.example` to `.env.local` for local work. Keep all values server-side;
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role key. It bypasses row-level security and must never reach the browser. |
 | `RATE_LIMIT_SECRET` | Server-only HMAC key used to hash rate-limit identities. |
 | `TRUSTED_PROXY_SECRET` | Shared secret used to authenticate the ingress proxy's canonical client-IP header. |
+| `CLIENT_IP_MODE` | Server-side client-IP mode: `reverse-proxy` for the authenticated custom ingress mechanism or `vercel` for direct Vercel deployment. |
+| `RESEND_API_KEY` | Server-only Resend API key. |
+| `RESEND_FROM_EMAIL` | Verified Resend sender, for example `TokenWise <reports@example.com>`. |
+| `PUBLIC_APP_URL` | Exact public app origin used to construct report links in transactional email. |
 
 Use the deployment platform's secret manager in production. Do not copy real values into this README.
 
@@ -121,10 +128,13 @@ Apply the migrations in chronological order to the target Supabase project:
 1. [`202612160001_phase8_backend.sql`](supabase/migrations/202612160001_phase8_backend.sql) — private public-report and rate-limit tables; atomic fixed-window rate-limit RPC.
 2. [`202612160002_ai_daily_budget.sql`](supabase/migrations/202612160002_ai_daily_budget.sql) — private daily AI budget and reservation tables; atomic reservation and settlement RPCs.
 3. [`202612160003_scheduled_cleanup.sql`](supabase/migrations/202612160003_scheduled_cleanup.sql) — enables Supabase Cron (`pg_cron`) and schedules the daily expired-data purge.
+4. [`202612170001_lead_capture.sql`](supabase/migrations/202612170001_lead_capture.sql) — creates RLS-protected lead storage with normalized-email duplicate protection.
 
 Before production exposure, configure an ingress proxy that **overwrites** incoming `x-real-ip` with one validated client IP and sets `x-tokenwise-proxy-auth` to the same secret as `TRUSTED_PROXY_SECRET`. The application validates that secret in constant time, accepts only a valid IP address, and does not trust `x-forwarded-for`. The proxy must not pass through a client-supplied proxy-auth header. Configure `APP_ORIGIN` to the exact public origin; production mutation endpoints reject missing or mismatched `Origin` headers and do not derive trust from request-controlled `Host` or forwarded-protocol headers.
 
-The migrations and production proxy configuration have not been verified against a live Supabase project or deployed ingress. Supabase service configuration and an applied migration set are required for Gemini intake, public reports, shared rate limits, the daily budget, and scheduled cleanup.
+For direct Vercel deployment, set `CLIENT_IP_MODE=vercel`. Vercel sets `VERCEL=1` on Vercel deployments; this is also required by the application. Direct Vercel mode reads the platform-controlled `x-vercel-forwarded-for`/`x-forwarded-for` pair, requires a unique valid single IP, and rejects malformed, missing, conflicting or comma-separated values. `TRUSTED_PROXY_SECRET` is not required in Vercel mode. Request headers cannot enable Vercel mode. Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests. Live production spoofing resistance and Vercel ingress trust remain unverified until deployed and tested on Vercel.
+
+Four Supabase migrations were applied in the verified 2026-12-17 integration. Live Vercel ingress/security verification remains pending; Supabase service configuration and applied migrations are required for Gemini intake, public reports, shared rate limits, the daily budget, lead storage and scheduled cleanup.
 
 ## Cost methodology
 
@@ -158,9 +168,12 @@ The latest recorded final QA run completed with:
 - ESLint — passed.
 - Production build — passed.
 - `git diff --check` — passed.
-- **Vitest: 109 tests passed across six test files.**
+- **Vitest: 132 tests passed across ten test files** in the latest ingress-validation run.
 
-Responsive browser checks of Analyze and Results at 390px, 768px, and 1280px found no horizontal overflow. Lighthouse 13.8 on the production build reported Results **90 performance / 100 accessibility / 100 best practices**, Analyze **98 / 100 / 100**, and landing-page accessibility **100**. The Results audit was run in a fresh browser without a stored analysis, so it measured the empty state. Live Gemini, Supabase, proxy, and scheduled-cleanup integration is still pending.
+- **Vitest: 132 tests passed across 10 test files**.
+- Next.js type generation, TypeScript, ESLint, production build and `git diff --check` passed.
+- Incognito landing, analyzer, empty Results and populated Results pages rendered without visible hydration warnings; populated Results browser console showed no errors.
+- Production Lighthouse and social-preview verification remain pending.
 
 ## Engineering decisions and trade-offs
 
@@ -175,10 +188,30 @@ Responsive browser checks of Analyze and Results at 390px, 768px, and 1280px fou
 - The model catalogue and quality tiers reflect their recorded verification date and must be reviewed as providers change models and prices.
 - Quality tiers and catalogue metadata are not proof of workload-specific quality or provider feature parity.
 - Meterline's assumed discount is not an independently verified offer; actual eligible charges and stacking terms are unknown.
-- Gemini extraction, Supabase persistence, atomic rate limiting/budget enforcement, trusted-proxy headers, and scheduled cleanup have not been live-verified in a configured deployment.
+- Live Gemini, Supabase, public-report, lead and Resend verification status is recorded in the Day 3 verification section below. Live Vercel deployment and other listed items remain pending.
 - The `$5` cap covers this application's Gemini intake calls, not other clients sharing a provider account, taxes, price changes, or charges outside reported usage.
 - Public report links are bearer credentials. There are no user accounts, email-based recovery, or private access controls.
-- Lead capture, transactional email, deployment, and live service configuration remain pending.
+- Live Resend delivery was verified for the registered recipient; unrestricted delivery with a verified domain remains pending. Lead storage success and email delivery success are reported separately; email failure does not discard a saved lead.
+- A public report link is created only with separate report consent; email delivery is not claimed unless provider delivery is confirmed.
+- Dynamic report cards require an available, unexpired, unrevoked report and do not include lead PII. Live social crawler behavior and automatic scheduled-cron execution remain to be verified.
+
+## Day 3 verification status
+
+Verified for 2026-12-17:
+
+- Live Gemini workload interpretation with editable structured drafts.
+- Supabase integration and four database migrations applied.
+- Public report creation, persistence, expiration and revocation.
+- Public report creation rate-limit rejection.
+- Database-level $5 budget boundary test: over-limit reservation rejected and exact-limit reservation accepted using a rolled-back transaction.
+- Manual expired-report cleanup.
+- Consultation and price-drop lead CTAs, duplicate lead-record prevention, successful Resend delivery to the registered recipient, and lead preservation after email failure.
+- Dynamic OG images for high- and low-savings reports; valid image HTTP 200 and invalid/revoked/expired image HTTP 404.
+- OG no-store, no-referrer and noindex headers.
+- Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests (not live production verification).
+- GitHub Actions configuration using Node.js 24.
+
+Still pending: live Vercel deployment and production security verification; GitHub-hosted CI execution; scheduled cleanup execution; end-to-end and concurrent budget-cap verification; unrestricted Resend delivery with a verified domain; duplicate email delivery verification; shared-report clean-browser hydration; production Lighthouse and social-preview verification.
 
 ## Project presentation — pending
 
