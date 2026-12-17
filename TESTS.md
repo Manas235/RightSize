@@ -123,25 +123,73 @@ Never commit actual credentials or use `NEXT_PUBLIC_` prefixes for secrets. Appl
 
 ## Client-IP ingress coverage
 
-`tests/client-ip.test.ts` covers successful full Vercel resolver configuration, Vercel IPv4/IPv6 addresses, IPv6 canonicalization, missing/malformed/ambiguous/conflicting Vercel IP headers, unsupported modes, spoofed forwarding headers, request-header attempts to activate Vercel mode, authenticated reverse-proxy behavior, invalid proxy authentication, and development fallback. Vercel and proxy IP resolution uses Node.js `isIP`, with canonicalized addresses used before rate-limit HMAC identity hashing. These are local automated checks; live Vercel spoofing and production ingress verification remain pending deployment.
+`tests/client-ip.test.ts` covers successful full Vercel resolver configuration, Vercel IPv4/IPv6 addresses, IPv6 canonicalization, missing/malformed/ambiguous/conflicting Vercel IP headers, unsupported modes, spoofed forwarding headers, request-header attempts to activate Vercel mode, authenticated reverse-proxy behavior, invalid proxy authentication, and development fallback. Vercel and proxy IP resolution uses Node.js `isIP`, with canonicalized addresses used before rate-limit HMAC identity hashing. These are local automated checks; production client-IP spoofing verification remains pending.
 
 ## Day 3 dynamic report cards and CI
 
 `tests/report-social.test.ts` covers 1200×630 social-card sizing, Open Graph and Twitter metadata, unavailable-report metadata behavior and PII exclusion. The public-report image route is dynamic and no-store, validates the bearer token and server-side report state, and renders only report-savings fields. Lead PII is not passed to the metadata or image route.
 
-CI is defined in `.github/workflows/ci.yml` for pushes to `main` and pull requests targeting `main`, using Node.js 24, npm caching, `npm ci`, Next.js type generation, TypeScript, ESLint, Vitest and production build. GitHub-hosted CI execution remains pending.
+CI is defined in `.github/workflows/ci.yml` for pushes to `main` and pull requests targeting `main`, using Node.js 24, npm caching, `npm ci`, Next.js type generation, TypeScript, ESLint, Vitest and production build. GitHub-hosted CI passed with 135 tests across 10 files.
 
-## Current 2026-12-17 Day 3 validation
+## Latest Day 3 validation - 2026-12-17
 
-- Latest complete automated suite: **132 tests across 10 test files**.
-- `npx.cmd next typegen`: passed.
-- `npx.cmd tsc --noEmit`: passed.
-- `npx.cmd eslint .`: passed.
-- `npx.cmd vitest run`: passed.
-- `npm.cmd run build`: passed; `/reports/[token]/opengraph-image` is included as a dynamic route.
-- `git diff --check`: passed.
-- Verified on 2026-12-17: live Gemini workload interpretation and editable structured drafts; four migrations applied; public report creation/persistence/expiration/revocation and creation rate-limit rejection; database-level exact/over-limit $5 budget boundary test using rollback; manual expired-report cleanup; consultation/price-drop CTAs, duplicate lead prevention, registered-recipient Resend delivery and email-failure lead preservation; dynamic high/low-savings OG images with valid 200 and invalid/revoked/expired 404 responses plus no-store/no-referrer/noindex headers; local automated Vercel client-IP compatibility and IPv6 canonicalization tests; incognito landing/analyzer/empty/populated Results rendering without visible hydration warnings and no populated-Results console errors; successful shared public report verification in Incognito mode with no visible console errors or hydration warnings.
-- Still pending: live Vercel deployment/security verification, GitHub-hosted CI execution, scheduled cleanup execution, end-to-end/concurrent budget verification, unrestricted Resend delivery with a verified domain, duplicate-email delivery verification, and production Lighthouse/social-preview verification.
+- Production URL: https://tokenwise-roan.vercel.app
+- Production application commit: `a8a7343`.
+- Vercel build completed in 22 seconds.
+- GitHub Actions validation passed in 34 seconds.
+- Vitest: 135 tests passed across 10 test files.
+- TypeScript, ESLint and production build passed.
+- Production lead storage and duplicate prevention verified.
+- Workload persistence and lazy-loaded cost chart rendering verified.
+- Public report lifecycle and dynamic OG image behavior tested.
+- Revoked report OG endpoint returned HTTP 404.
+
+### Additional verified integration checks
+
+- Live Gemini workload interpretation with editable structured drafts.
+- Four Supabase migrations successfully applied.
+- Public report creation, persistence, expiration and revocation.
+- Public report creation rate-limit rejection.
+- Database-level $5 budget boundary: exact-limit reservation accepted and over-limit reservation rejected using transactional rollback.
+- Manual expired-report cleanup verified.
+- Consultation and price-drop lead capture verified.
+- Local registered-recipient Resend email delivery verified.
+- Lead preservation after email delivery failure verified.
+- Dynamic high- and low-savings OG images verified.
+- Valid OG image returned HTTP 200; invalid, expired and revoked images returned HTTP 404.
+- OG no-store, no-referrer and noindex headers verified.
+- Local Vercel client-IP compatibility and IPv6 canonicalization tests passed.
+- Incognito landing, analyzer, empty Results, populated Results and shared-report rendering verified without visible hydration warnings.
+- Next.js type generation and Git diff checks passed.
+
+### Production mobile Lighthouse
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---:|---:|---:|---:|
+| Landing | 95 | 100 | 100 | 100 |
+| Analyzer | 100 | 100 | 100 | 100 |
+| Populated Results | 98 | 100 | 100 | 100 |
+
+All recorded scores meet the assignment thresholds.
+Results performance improved from 84 to 98 across
+production audits. Workload inputs differed, so this
+is not a controlled benchmark.
+
+### Remaining verification
+
+- Production client-IP spoofing resistance.
+- Scheduled database cleanup execution.
+- End-to-end and concurrent AI budget enforcement.
+- Remaining chart interactions and responsive checks.
+- External social crawler behavior.
+- Duplicate email delivery verification.
+- Unrestricted transactional email delivery.
+
+Resend returned HTTP 403 because its testing domain
+restricts recipients. Lead storage remained successful.
+Local email delivery to the registered recipient was
+verified. Unrestricted production delivery requires
+a verified sending domain.
 
 ## Lead capture and transactional email coverage
 

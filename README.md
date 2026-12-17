@@ -160,20 +160,47 @@ For technical plans, the engine prices allocated usage, applies supported batch 
 
 Savings are the baseline minus the selected plan. Internal values retain precision; signed strategy contributions must reconcile with total savings within the engine's floating-point tolerance. These estimates do not model request-level token distributions, provider egress, regional surcharges, negotiated prices, latency, throughput, availability, infrastructure, or verified model quality for an individual workload.
 
-## Validation results
+## Latest Day 3 validation - 2026-12-17
 
-The latest recorded final QA run completed with:
+- Production URL: https://tokenwise-roan.vercel.app
+- Production application commit: `a8a7343`.
+- Vercel build completed in 22 seconds.
+- GitHub Actions validation passed in 34 seconds.
+- Vitest: 135 tests passed across 10 test files.
+- TypeScript, ESLint and production build passed.
+- Production lead storage and duplicate prevention verified.
+- Workload persistence and lazy-loaded cost chart rendering verified.
+- Public report lifecycle and dynamic OG image behavior tested.
+- Revoked report OG endpoint returned HTTP 404.
 
-- TypeScript check — passed.
-- ESLint — passed.
-- Production build — passed.
-- `git diff --check` — passed.
-- **Vitest: 132 tests passed across ten test files** in the latest ingress-validation run.
+### Production mobile Lighthouse
 
-- **Vitest: 132 tests passed across 10 test files**.
-- Next.js type generation, TypeScript, ESLint, production build and `git diff --check` passed.
-- Incognito landing, analyzer, empty Results and populated Results pages rendered without visible hydration warnings; populated Results browser console showed no errors.
-- Production Lighthouse and social-preview verification remain pending.
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---:|---:|---:|---:|
+| Landing | 95 | 100 | 100 | 100 |
+| Analyzer | 100 | 100 | 100 | 100 |
+| Populated Results | 98 | 100 | 100 | 100 |
+
+All recorded scores meet the assignment thresholds.
+Results performance improved from 84 to 98 across
+production audits. Workload inputs differed, so this
+is not a controlled benchmark.
+
+### Remaining verification
+
+- Production client-IP spoofing resistance.
+- Scheduled database cleanup execution.
+- End-to-end and concurrent AI budget enforcement.
+- Remaining chart interactions and responsive checks.
+- External social crawler behavior.
+- Duplicate email delivery verification.
+- Unrestricted transactional email delivery.
+
+Resend returned HTTP 403 because its testing domain
+restricts recipients. Lead storage remained successful.
+Local email delivery to the registered recipient was
+verified. Unrestricted production delivery requires
+a verified sending domain.
 
 ## Engineering decisions and trade-offs
 
@@ -188,30 +215,12 @@ The latest recorded final QA run completed with:
 - The model catalogue and quality tiers reflect their recorded verification date and must be reviewed as providers change models and prices.
 - Quality tiers and catalogue metadata are not proof of workload-specific quality or provider feature parity.
 - Meterline's assumed discount is not an independently verified offer; actual eligible charges and stacking terms are unknown.
-- Live Gemini, Supabase, public-report, lead and Resend verification status is recorded in the Day 3 verification section below. Live Vercel deployment and other listed items remain pending.
+- Live Gemini, Supabase, public-report, lead and Resend verification status is recorded in TESTS.md. Vercel deployment is complete; remaining verification is listed above.
 - The `$5` cap covers this application's Gemini intake calls, not other clients sharing a provider account, taxes, price changes, or charges outside reported usage.
 - Public report links are bearer credentials. There are no user accounts, email-based recovery, or private access controls.
-- Live Resend delivery was verified for the registered recipient; unrestricted delivery with a verified domain remains pending. Lead storage success and email delivery success are reported separately; email failure does not discard a saved lead.
+- Local Resend delivery was verified for the registered recipient; unrestricted delivery with a verified domain remains pending. Lead storage success and email delivery success are reported separately; email failure does not discard a saved lead.
 - A public report link is created only with separate report consent; email delivery is not claimed unless provider delivery is confirmed.
 - Dynamic report cards require an available, unexpired, unrevoked report and do not include lead PII. Live social crawler behavior and automatic scheduled-cron execution remain to be verified.
-
-## Day 3 verification status
-
-Verified for 2026-12-17:
-
-- Live Gemini workload interpretation with editable structured drafts.
-- Supabase integration and four database migrations applied.
-- Public report creation, persistence, expiration and revocation.
-- Public report creation rate-limit rejection.
-- Database-level $5 budget boundary test: over-limit reservation rejected and exact-limit reservation accepted using a rolled-back transaction.
-- Manual expired-report cleanup.
-- Consultation and price-drop lead CTAs, duplicate lead-record prevention, successful Resend delivery to the registered recipient, and lead preservation after email failure.
-- Dynamic OG images for high- and low-savings reports; valid image HTTP 200 and invalid/revoked/expired image HTTP 404.
-- OG no-store, no-referrer and noindex headers.
-- Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests (not live production verification).
-- GitHub Actions configuration using Node.js 24.
-
-Still pending: live Vercel deployment and production security verification; GitHub-hosted CI execution; scheduled cleanup execution; end-to-end and concurrent budget-cap verification; unrestricted Resend delivery with a verified domain; duplicate email delivery verification; shared-report clean-browser hydration; production Lighthouse and social-preview verification.
 
 ## Project presentation — pending
 
@@ -227,4 +236,4 @@ _Pending — add a real recording after capture; no demo video is included yet._
 
 ### Live deployment
 
-_Pending — no live deployment URL is available yet._
+[Open TokenWise](https://tokenwise-roan.vercel.app)

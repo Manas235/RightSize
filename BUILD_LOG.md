@@ -85,7 +85,7 @@ model pricing catalogue and deterministic cost engine.
 - Complete remaining responsive checks and Lighthouse testing with populated results.
 
 ## Day 3 — 2026-12-17
-**Hours worked:** 3.0 (approximate, so far).
+**Hours worked:** 7.0 (approximate)
 
 **Shipped today:**
 
@@ -96,27 +96,40 @@ model pricing catalogue and deterministic cost engine.
 - Implemented lead capture for consultation and price-drop CTAs, duplicate-record prevention and Resend email failure handling.
 - Verified successful Resend delivery to the registered recipient and lead preservation after email failure.
 - Added dynamic report OG images and privacy headers for valid, invalid, revoked and expired report states.
-- Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests; live production verification remains pending.
+- Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests; production spoofing verification remains pending.
 - Configured GitHub Actions CI using Node.js 24.
-- Automated validation: 132 tests across 10 files, TypeScript, ESLint, Next.js typegen, production build and `git diff --check` passed.
+- Automated validation: 135 tests across 10 files, TypeScript, ESLint, Next.js typegen, production build and `git diff --check` passed.
 - Incognito landing, analyzer, empty and populated Results pages rendered without visible hydration warnings; populated Results browser console showed no errors.
 - Shared public report was verified in Incognito mode with no visible console errors or hydration warnings.
 
+- Deployed TokenWise to Vercel production.
+- Resolved production environment configuration and API failures using secure diagnostics.
+- Verified hosted GitHub Actions: 135 tests across 10 files.
+- Implemented lazy-loaded Results charts and improved accessibility contrast.
+- Recorded production mobile Lighthouse performance scores of 95, 100 and 98 for Landing, Analyzer and Results respectively.
+- Confirmed production lead storage and Resend connectivity.
+- Identified Resend testing-domain recipient restrictions.
+
 **Learned:**
 
-- Validating report and lead flows across Supabase and Resend independently.
-- Testing database budget boundaries with transactional rollback.
-- Generating privacy-sensitive dynamic social images from validated report data.
-- Using platform-controlled client-IP headers and canonicalizing equivalent IP representations.
+- Debugging production environment configuration.
+- Separating database storage from email delivery outcomes.
+- Using Lighthouse metrics to identify main-thread blocking.
+- Deferring expensive chart rendering without removing functionality.
+- Validating report and lead flows independently.
+- Testing database budget boundaries using transactional rollback.
 
 **Stuck on:**
 
-- Live Vercel deployment and production security verification remain pending.
-- Scheduled cleanup execution and GitHub-hosted CI execution require external verification.
-- E2E/concurrent budget cap, unrestricted Resend delivery and duplicate-email delivery remain pending.
+- Resend requires a verified sending domain for unrestricted delivery.
+- Production spoofing, scheduled cleanup and concurrent budget checks remain pending.
+- Remaining chart interactions and external social crawler behavior require verification.
 
 **Tomorrow:**
 
-- Deploy to Vercel only after scope approval and complete production spoofing/security verification.
-- Verify GitHub-hosted CI execution and scheduled cleanup.
-- Complete remaining end-to-end budget, email and production Lighthouse/social-preview checks.
+- Complete GTM.md and UNIT_ECONOMICS.md.
+- Conduct three genuine customer interviews and document them.
+- Complete LANDING_COPY.md and METRICS.md.
+- Verify scheduled database cleanup.
+- Complete remaining production verification.
+- Review pricing sources and assignment compliance.

@@ -15,7 +15,7 @@ The pure TypeScript engine lives under `src/lib/engine/`. It consumes validated 
 7. `meterline.ts` calculates the assignment's assumed Meterline discount as an independent alternative.
 8. `recommendations.ts` ranks up to three cheaper eligible models and supplies task tier, source URLs, trade-offs, and limitations.
 9. `shared.ts` contains pricing resolution, units, errors, result aggregation, and finite/non-negative cost and savings-reconciliation checks.
-10. The Analyze page validates workload input before calling `analyzeWorkload`; it reports transparent feedback but does not implement a results dashboard.
+10. The Analyze page validates workload input before calling `analyzeWorkload`; it passes the validated analysis into the dedicated Results dashboard.
 
 ### Cost formulas
 
@@ -89,7 +89,7 @@ The Analyze page validates workload input, calculates the deterministic result, 
 
 `ResultsDashboard.tsx` renders headline financial metrics, conditional savings messaging, strategy summaries, workload details, eligible alternatives, assumptions and sources. The engine's per-workload selected plan and model request shares distinguish the selected overall plan from the independent list of model alternatives. Recharts visualizations compare current/optimized costs and show signed strategy contributions; each chart has a screen-reader-accessible data table. Native expandable details and an expand/collapse-all action expose workload reasoning without hiding warnings.
 
-The high-savings CTA and low-savings notification CTA are disabled placeholders. No lead information is collected, no report URL is created, and no notification is submitted. The dashboard remains local-only; public reports, backend persistence and email are outside this phase.
+The original Phase 7 CTA placeholders were replaced by server-backed lead capture, consent-based public reports and transactional email during Day 3.
 
 ## Phase 8 natural-language intake
 
@@ -131,6 +131,33 @@ Reports are read-only snapshots, expire after 30 days, and include workload name
 
 Valid public report pages use `generateMetadata()` to set report-specific Open Graph and Twitter summary-large-image metadata. The 1200×630 sibling `opengraph-image.tsx` route calls the server-side public-report validator and only renders calculated monthly savings, annual savings and savings percentage for available reports. Invalid, expired and revoked reports receive unavailable/no-store responses and do not render report data. The route and report metadata are force-dynamic/no-store so revocation or expiry cannot remain usable through stale image caching. Report image generation uses Supabase report data only and does not call Gemini or consume the AI budget. Metadata and image payloads exclude lead email, company, role and spend-band fields.
 
-Verified on 2026-12-17: live Gemini workload interpretation and editable structured drafts; four migrations applied; public report lifecycle and creation rate-limit rejection; database-level exact/over-limit $5 boundary behavior in a rolled-back transaction; manual expired-report cleanup; consultation/price-drop CTAs, duplicate lead prevention, registered-recipient Resend delivery and email-failure lead preservation; dynamic high/low-savings report images with 200/404 behavior and privacy headers; Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests, not live production verification. Still pending: live Vercel deployment/security verification, GitHub-hosted CI, scheduled cleanup execution, end-to-end/concurrent budget verification, unrestricted Resend delivery, duplicate-email delivery verification, clean-browser shared-report hydration and production Lighthouse/social-preview verification.
+Current verification results and remaining checks are documented in TESTS.md.
 
-`/reports/[token]` renders only validated stored results and is read-only. Report creation, retrieval, and revocation return explicit errors; no public report is created when consent, configuration, rate limiting, validation, or persistence fails. Accounts, private access control, email, scheduled retention jobs, and deployment-specific proxy configuration remain outside this phase.
+`/reports/[token]` renders only validated stored results and is read-only. Report creation, retrieval, and revocation return explicit errors; no public report is created when consent, configuration, rate limiting, validation, or persistence fails. Accounts and private access control remain outside the current implementation. Email, scheduled retention and production ingress are described in their respective sections.
+
+## Day 3 production deployment
+
+- Hosting: Vercel, connected to the GitHub main branch.
+- Canonical origin: https://tokenwise-roan.vercel.app
+- APP_ORIGIN and PUBLIC_APP_URL use the canonical origin.
+- Direct Vercel ingress uses CLIENT_IP_MODE=vercel.
+- Credentials remain server-side.
+- Supabase provides persistent reports, leads, rate limits and AI budget accounting.
+- Resend provides transactional email integration.
+- Unrestricted email requires a verified sending domain.
+- GitHub Actions validates TypeScript, ESLint, tests and production builds.
+
+## Results rendering performance
+
+LazyResultsCharts.tsx defers expensive chart rendering
+until needed. ResultsDashboard.tsx retains the financial
+summary and workload analysis experience, while
+ResultsCharts.tsx provides the visualizations.
+
+The optimization preserves deterministic calculations,
+pricing, recommendations, chart data and backend behavior.
+Production mobile Results performance reached 98,
+compared with an earlier score of 84. The workloads
+differed between audits.
+
+See TESTS.md for recorded results and outstanding checks.
