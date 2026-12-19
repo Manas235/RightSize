@@ -1,9 +1,12 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AnalysisResult } from "../engine/types";
 import type { Workload } from "../workload/schema";
 import { env } from "./env";
+import { getSupabase } from "./supabase";
 
 export interface StoredReport {
   id: string;
@@ -62,6 +65,85 @@ export class MemoryStore implements Store {
   }
 }
 
+function hashReportId(id: string): string {
+  return createHash("sha256").update(id).digest("hex");
+}
+
+function mapLeadKindToCta(kind: LeadKind): "meterline-consultation" | "price-drop" {
+  return kind === "meterline_call" ? "meterline-consultation" : "price-drop";
+}
+
+/**
+ * Adapter for the already-migrated Supabase project (`public.public_reports` and `public.leads`).
+ */
+class SupabaseStore implements Store {
+  constructor(private db: SupabaseClient) {}
+
+  async saveReport(r: StoredReport) {
+    const expiresAt = new Date(Date.now() + 30 * 86_400 * 1000).toISOString();
+    const { error } = await this.db.from("public_reports").insert({
+      token_hash: hashReportId(r.id),
+      created_at: r.createdAt,
+      expires_at: expiresAt,
+      consent_given: true,
+      workload_input: r.workload,
+      analysis: r.result,
+    });
+    if (error) throw new Error(`Supabase saveReport failed: ${error.message}`);
+  }
+
+  async getReport(id: string): Promise<StoredReport | null> {
+    const { data, error } = await this.db
+      .from("public_reports")
+      .select("created_at, expires_at, workload_input, analysis")
+      .eq("token_hash", hashReportId(id))
+      .maybeSingle();
+    if (error) throw new Error(`Supabase getReport failed: ${error.message}`);
+    if (!data) return null;
+    if (data.expires_at && new Date(data.expires_at as string).getTime() <= Date.now()) {
+      return null;
+    }
+    return {
+      id,
+      createdAt: new Date(data.created_at as string).toISOString(),
+      workload: data.workload_input as Workload,
+      result: data.analysis as AnalysisResult,
+    };
+  }
+
+  async saveLead(l: NewLead): Promise<boolean> {
+    const normalizedEmail = l.email.trim().toLowerCase();
+    const { error } = await this.db.from("leads").insert({
+      normalized_email: normalizedEmail,
+      email: l.email.trim(),
+      company: l.company,
+      role: l.role,
+      monthly_spend_band: l.spendBand,
+      cta_type: mapLeadKindToCta(l.kind),
+      estimated_monthly_savings_usd: Math.max(0, l.monthlySavings),
+      consent_given: true,
+      report_consent_given: true,
+      report_link_created: true,
+      email_status: "pending",
+    });
+    if (error) {
+      if (error.code === "23505") return false;
+      throw new Error(`Supabase saveLead failed: ${error.message}`);
+    }
+    return true;
+  }
+
+  async markLeadEmail(_reportId: string, email: string, _kind: LeadKind, status: "sent" | "failed") {
+    const { error } = await this.db
+      .from("leads")
+      .update({ email_status: status })
+      .eq("normalized_email", email.trim().toLowerCase());
+    if (error) {
+      console.error("[store] failed to update lead email_status", error.message);
+    }
+  }
+}
+
 class PostgresStore implements Store {
   private sql;
   constructor(url: string) {
@@ -108,9 +190,14 @@ const holder = globalThis as typeof globalThis & { __rightsizeStore?: Store };
 
 export function getStore(): Store {
   if (!holder.__rightsizeStore) {
+    const supabase = getSupabase();
+    if (supabase) {
+      holder.__rightsizeStore = new SupabaseStore(supabase);
+      return holder.__rightsizeStore;
+    }
     const url = env.databaseUrl();
     if (!url && env.isProduction()) {
-      throw new Error("DATABASE_URL is required in production");
+      throw new Error("SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY or DATABASE_URL is required in production");
     }
     holder.__rightsizeStore = url ? new PostgresStore(url) : new MemoryStore();
   }

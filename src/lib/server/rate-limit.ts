@@ -1,7 +1,11 @@
 import "server-only";
 
+import { createHmac } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { env } from "./env";
 import { getRedis } from "./kv";
+import { getSupabase } from "./supabase";
 
 export interface LimitResult {
   success: boolean;
@@ -55,6 +59,36 @@ export class MemoryLimiter {
   }
 }
 
+class SupabaseLimiter {
+  constructor(
+    private db: SupabaseClient,
+    private prefix: string,
+    private rule: Rule,
+  ) {}
+
+  async limit(key: string): Promise<LimitResult> {
+    const keyHash = createHmac("sha256", env.rateLimitSecret())
+      .update(`${this.prefix}:${key}`)
+      .digest("hex");
+    const { data, error } = await this.db.rpc("consume_rate_limit", {
+      p_key_hash: keyHash,
+      p_limit: this.rule.limit,
+      p_window_seconds: this.rule.windowSeconds,
+    });
+    if (error) {
+      console.error("[rate-limit] supabase RPC failed", error.message);
+      return { success: false, reset: Date.now() + 60_000 };
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    const allowed = Boolean(row?.allowed);
+    const retryAfter = Number(row?.retry_after_seconds ?? this.rule.windowSeconds);
+    return {
+      success: allowed,
+      reset: Date.now() + Math.max(1, retryAfter) * 1000,
+    };
+  }
+}
+
 type Limiter = { limit(key: string): Promise<LimitResult> };
 const limiters = new Map<LimitScope, Limiter[]>();
 
@@ -62,6 +96,7 @@ function limitersFor(scope: LimitScope): Limiter[] {
   let list = limiters.get(scope);
   if (!list) {
     const redis = getRedis();
+    const supabase = redis ? null : getSupabase();
     list = RULES[scope].map((rule, i) =>
       redis
         ? new Ratelimit({
@@ -69,7 +104,9 @@ function limitersFor(scope: LimitScope): Limiter[] {
             prefix: `rl:${scope}:${i}`,
             limiter: Ratelimit.slidingWindow(rule.limit, `${rule.windowSeconds} s`),
           })
-        : new MemoryLimiter(rule),
+        : supabase
+          ? new SupabaseLimiter(supabase, `rl:${scope}:${i}`, rule)
+          : new MemoryLimiter(rule),
     );
     limiters.set(scope, list);
   }
