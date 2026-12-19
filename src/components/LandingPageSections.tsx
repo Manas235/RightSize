@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
+import { Reveal } from "@/components/Reveal";
 import { FannedReportCards, StepLineArt } from "@/components/StudioArt";
 
 const providers = ["OpenAI", "Anthropic", "Google Gemini", "Mistral AI", "DeepSeek", "Groq"];
@@ -163,27 +164,26 @@ export function HowItWorks() {
         </div>
 
         <div className="relative mt-14 grid gap-8 md:grid-cols-3">
-          {steps.map((step) => (
-            <article
-              key={step.title}
-              className="rs-card rs-card-lift flex flex-col justify-between p-6 sm:p-7"
-            >
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold tracking-widest text-[var(--rs-accent)]">
-                    STEP {step.num}
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-[var(--rs-second)]" aria-hidden="true" />
+          {steps.map((step, index) => (
+            <Reveal key={step.title} delayMs={index * 90}>
+              <article className="rs-card rs-card-lift flex h-full flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold tracking-widest text-[var(--rs-accent)]">
+                      STEP {step.num}
+                    </span>
+                    <span className="h-2 w-2 rounded-full bg-[var(--rs-second)]" aria-hidden="true" />
+                  </div>
+                  <div className="my-4 flex justify-center">
+                    <StepLineArt step={step.art} />
+                  </div>
+                  <h3 className="rs-serif mt-4 text-2xl font-normal text-[var(--rs-text)]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{step.text}</p>
                 </div>
-                <div className="my-4 flex justify-center">
-                  <StepLineArt step={step.art} />
-                </div>
-                <h3 className="rs-serif mt-4 text-2xl font-normal text-[var(--rs-text)]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{step.text}</p>
-              </div>
-            </article>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -214,26 +214,29 @@ export function Strategies() {
         </div>
 
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {strategies.map((strategy) => {
+          {strategies.map((strategy, index) => {
             const Icon = strategy.icon;
             return (
-              <article key={strategy.title} className="rs-card rs-card-lift p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-accent)]">
-                    <Icon aria-hidden="true" size={18} />
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-[var(--rs-muted)]">
-                    {strategy.number}
-                  </span>
-                </div>
-                <h3 className="rs-serif mt-5 text-xl font-normal text-[var(--rs-text)]">
-                  {strategy.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{strategy.text}</p>
-              </article>
+              <Reveal key={strategy.title} delayMs={index * 70}>
+                <article className="rs-card rs-card-lift h-full p-6 sm:p-7">
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-accent)]">
+                      <Icon aria-hidden="true" size={18} />
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[var(--rs-muted)]">
+                      {strategy.number}
+                    </span>
+                  </div>
+                  <h3 className="rs-serif mt-5 text-xl font-normal text-[var(--rs-text)]">
+                    {strategy.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{strategy.text}</p>
+                </article>
+              </Reveal>
             );
           })}
-          <article className="rs-postit flex flex-col justify-between p-6 sm:p-7">
+          <Reveal delayMs={350}>
+            <article className="rs-postit flex h-full flex-col justify-between p-6 sm:p-7">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#ef5a3c]">
                 Studio rule
@@ -254,6 +257,7 @@ export function Strategies() {
               <ArrowRight aria-hidden="true" size={14} />
             </Link>
           </article>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -331,21 +335,22 @@ export function Benefits() {
             </span>
           </div>
           <div className="grid gap-7 md:grid-cols-3">
-            {mockedStories.map((story) => (
-              <figure
-                key={story.author}
-                className={`rs-taped ${story.tilt} flex flex-col justify-between p-6 pt-8 hover:rotate-0`}
-              >
-                <blockquote className="rs-serif text-[17px] leading-relaxed text-[#1c1c1e]">
-                  “{story.quote}”
-                </blockquote>
-                <figcaption className="mt-6 border-t border-black/10 pt-3">
-                  <p className="text-xs font-semibold text-[#1c1c1e]">{story.author}</p>
-                  <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5b5954]">
-                    {story.tag}
-                  </p>
-                </figcaption>
-              </figure>
+            {mockedStories.map((story, index) => (
+              <Reveal key={story.author} delayMs={index * 90}>
+                <figure
+                  className={`rs-taped ${story.tilt} flex h-full flex-col justify-between p-6 pt-8 hover:rotate-0`}
+                >
+                  <blockquote className="rs-serif text-[17px] leading-relaxed text-[#1c1c1e]">
+                    “{story.quote}”
+                  </blockquote>
+                  <figcaption className="mt-6 border-t border-black/10 pt-3">
+                    <p className="text-xs font-semibold text-[#1c1c1e]">{story.author}</p>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5b5954]">
+                      {story.tag}
+                    </p>
+                  </figcaption>
+                </figure>
+              </Reveal>
             ))}
           </div>
         </div>

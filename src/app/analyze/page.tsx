@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, BarChart3, Info, Plus, RotateCcw, Save, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import modelsCatalogue from "@/data/models.json";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { WorkloadCard } from "@/components/WorkloadCard";
 import { WorkloadIntake } from "@/components/WorkloadIntake";
 import { saveStoredAnalysis } from "@/lib/results-state";
-import { formatCurrency, formatPercentage } from "@/lib/results-utils";
+import { formatPercentage } from "@/lib/results-utils";
 import {
   addWorkloadLine,
   calculateWorkloadTotals,
@@ -372,7 +373,7 @@ export default function AnalyzePage() {
 
           {/* STICKY LIVE DRAFT RECEIPT & TOTALS SIDEBAR */}
           <aside className="space-y-4 lg:sticky lg:top-[88px]" aria-label="Live estimate preview">
-            <div className="rs-receipt">
+            <div className="rs-receipt rs-receipt-enter">
               <div className="flex items-start justify-between gap-2 border-b border-dashed border-black/20 pb-3">
                 <div>
                   <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#1f2b5c]">
@@ -383,7 +384,10 @@ export default function AnalyzePage() {
                     {totals.requests.toLocaleString()} req/mo
                   </p>
                 </div>
-                <span className="rs-stamp shrink-0">Live</span>
+                <span className="rs-stamp inline-flex shrink-0 items-center gap-1.5">
+                  <span className="rs-pulse-dot h-1.5 w-1.5 rounded-full bg-[#0f766e]" aria-hidden="true" />
+                  Live
+                </span>
               </div>
 
               {livePreview ? (
@@ -393,14 +397,14 @@ export default function AnalyzePage() {
                       <dt className="text-[#5b5954]">CURRENT / MO</dt>
                       <span className="rs-leader" aria-hidden="true" />
                       <dd className="font-semibold text-[#1c1c1e]">
-                        {formatCurrency(livePreview.currentMonthlyCost)}
+                        <AnimatedCurrency value={livePreview.currentMonthlyCost} durationMs={420} />
                       </dd>
                     </div>
                     <div className="flex items-baseline">
                       <dt className="text-[#5b5954]">EST. SAVINGS</dt>
                       <span className="rs-leader" aria-hidden="true" />
                       <dd className="font-bold text-[#ef5a3c]">
-                        -{formatCurrency(livePreview.monthlySavings)} (
+                        -<AnimatedCurrency value={livePreview.monthlySavings} durationMs={420} /> (
                         {formatPercentage(livePreview.savingsPercentage)})
                       </dd>
                     </div>
@@ -408,7 +412,7 @@ export default function AnalyzePage() {
                       <dt className="text-[#5b5954]">ANNUAL IMPACT</dt>
                       <span className="rs-leader" aria-hidden="true" />
                       <dd className="font-semibold text-[#0f766e]">
-                        {formatCurrency(livePreview.annualSavings)}/yr
+                        <AnimatedCurrency value={livePreview.annualSavings} durationMs={460} />/yr
                       </dd>
                     </div>
                   </dl>
@@ -418,7 +422,7 @@ export default function AnalyzePage() {
                       OPTIMIZED / MO
                     </span>
                     <span className="rs-serif text-3xl text-[#2340b0]">
-                      {formatCurrency(livePreview.optimizedMonthlyCost)}
+                      <AnimatedCurrency value={livePreview.optimizedMonthlyCost} durationMs={460} />
                     </span>
                   </div>
 

@@ -107,6 +107,8 @@ body {
 /* Editorial Buttons (Longhand uppercase tracked 2px radius grammar) */
 .rs-btn,
 .primary-button {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,6 +125,22 @@ body {
   cursor: pointer;
   transition: transform 0.2s var(--rs-ease), box-shadow 0.2s var(--rs-ease), filter 0.2s;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+}
+
+.rs-btn::after,
+.primary-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 0.55s var(--rs-ease);
+  pointer-events: none;
+}
+
+.rs-btn:hover:not(:disabled)::after,
+.primary-button:hover:not(:disabled)::after {
+  transform: translateX(130%);
 }
 
 .rs-btn:hover:not(:disabled),
@@ -618,13 +636,167 @@ summary:focus-visible {
   }
 }
 
+/* ==========================================================================
+   Studio Motion Choreography (GPU-composited, zero-dependency)
+   ========================================================================== */
+
+@keyframes rs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rs-receipt-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(2.6deg) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0.7deg) scale(1);
+  }
+}
+
+@keyframes rs-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes rs-arm-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes rs-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes rs-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rs-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(62, 192, 187, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(62, 192, 187, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(62, 192, 187, 0);
+  }
+}
+
+.rs-anim-up {
+  animation: rs-fade-up 0.6s var(--rs-ease) both;
+}
+
+.rs-delay-1 {
+  animation-delay: 80ms;
+}
+
+.rs-delay-2 {
+  animation-delay: 160ms;
+}
+
+.rs-delay-3 {
+  animation-delay: 240ms;
+}
+
+.rs-delay-4 {
+  animation-delay: 320ms;
+}
+
+.rs-receipt-enter {
+  animation: rs-receipt-settle 0.7s var(--rs-ease) 120ms both;
+}
+
+.rs-float {
+  animation: rs-float-gentle 5.2s ease-in-out infinite;
+}
+
+.rs-float-slow {
+  animation: rs-float-gentle 6.6s ease-in-out 0.8s infinite;
+}
+
+.rs-arm-live {
+  transform-origin: 416px 26px;
+  animation: rs-arm-sway 5.5s ease-in-out infinite;
+}
+
+.rs-glow-live {
+  animation: rs-glow-breathe 7.5s ease-in-out infinite;
+}
+
+.rs-bar-anim {
+  transform-origin: left center;
+  animation: rs-bar-grow 0.75s var(--rs-ease) 180ms both;
+}
+
+.rs-pulse-dot {
+  animation: rs-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Scroll-triggered Reveal */
+.rs-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--rs-ease), transform 0.6s var(--rs-ease);
+}
+
+.rs-reveal-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rs-plus path {
     animation: none !important;
     stroke-dashoffset: 0;
   }
   .rs-march,
-  .rs-flow-dash {
+  .rs-flow-dash,
+  .rs-anim-up,
+  .rs-receipt-enter,
+  .rs-float,
+  .rs-float-slow,
+  .rs-arm-live,
+  .rs-glow-live,
+  .rs-bar-anim,
+  .rs-pulse-dot {
     animation: none !important;
+  }
+  .rs-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

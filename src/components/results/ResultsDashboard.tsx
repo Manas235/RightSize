@@ -49,8 +49,10 @@ import type {
   Recommendation,
   WorkloadCostBreakdown,
 } from "@/types/analysis";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { Reveal } from "@/components/Reveal";
 import { MarginScrawl } from "@/components/StudioArt";
 import { LazyResultsCharts } from "@/components/results/LazyResultsCharts";
 import {
@@ -467,11 +469,12 @@ export function ResultsDashboard() {
       <section className="rs-dark-band relative overflow-hidden border-b border-white/10">
         {/* Subtle Editorial Ambient Spotlight */}
         <div
-          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ef5a3c]/18 blur-3xl"
+          className="rs-glow-live pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ef5a3c]/18 blur-3xl"
           aria-hidden="true"
         />
         <div
-          className="pointer-events-none absolute -bottom-24 right-12 h-80 w-80 rounded-full bg-[#3ec0bb]/14 blur-3xl"
+          className="rs-glow-live pointer-events-none absolute -bottom-24 right-12 h-80 w-80 rounded-full bg-[#3ec0bb]/14 blur-3xl"
+          style={{ animationDelay: "2s" }}
           aria-hidden="true"
         />
 
@@ -480,7 +483,7 @@ export function ResultsDashboard() {
           <div className="flex flex-col gap-4 border-b border-white/10 pb-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-sm border border-[#3ec0bb]/35 bg-[#3ec0bb]/10 px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#3ec0bb]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#3ec0bb]" aria-hidden="true" />
+                <span className="rs-pulse-dot h-1.5 w-1.5 rounded-full bg-[#3ec0bb]" aria-hidden="true" />
                 Deterministic audit
               </span>
               <span className="font-mono text-xs text-[#f4f2ea]/60">
@@ -581,10 +584,10 @@ export function ResultsDashboard() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-6">
+              <div className="rs-anim-up mt-4 flex flex-wrap items-center gap-6">
                 <div>
                   <h1 className="rs-serif text-[clamp(44px,5.8vw,68px)] font-normal leading-[0.98] tracking-[-0.02em] text-[#f4f2ea]">
-                    {formatCurrency(heroSavings)}
+                    <AnimatedCurrency value={heroSavings} durationMs={520} />
                     <span className="ml-2 font-mono text-base font-normal text-[#f4f2ea]/55">
                       {horizonSuffix}
                     </span>
@@ -592,11 +595,11 @@ export function ResultsDashboard() {
                   <p className="mt-3 max-w-xl text-sm leading-6 text-[#f4f2ea]/75">
                     From{" "}
                     <span className="font-mono font-semibold text-[#f4f2ea]">
-                      {formatCurrency(heroCurrent)}
+                      <AnimatedCurrency value={heroCurrent} durationMs={460} />
                     </span>{" "}
                     down to{" "}
                     <span className="font-mono font-semibold text-[#3ec0bb]">
-                      {formatCurrency(heroOptimized)}
+                      <AnimatedCurrency value={heroOptimized} durationMs={460} />
                     </span>{" "}
                     using verified provider rates with zero discount double-counting.
                   </p>
@@ -639,7 +642,7 @@ export function ResultsDashboard() {
                   </span>
                 </div>
                 <div className="mt-3 h-3 w-full overflow-hidden rounded-sm bg-white/10">
-                  <div className="flex h-full w-full">
+                  <div className="rs-bar-anim flex h-full w-full">
                     <div
                       className="h-full bg-[#3ec0bb] transition-all duration-500"
                       style={{
@@ -691,7 +694,7 @@ export function ResultsDashboard() {
 
             {/* Floating Crisp Paper Audit Receipt inside Dark Charcoal Studio */}
             <aside
-              className="rs-receipt !shadow-[0_26px_65px_-16px_rgba(0,0,0,0.65)]"
+              className="rs-receipt rs-receipt-enter !shadow-[0_26px_65px_-16px_rgba(0,0,0,0.65)]"
               aria-label="Audit receipt summary"
             >
               <MarginScrawl pct={result.savingsPercentage} />
@@ -947,14 +950,23 @@ export function ResultsDashboard() {
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filteredStrategies.map((strategy) => (
-              <StrategyCard
+            {filteredStrategies.map((strategy, index) => (
+              <Reveal
                 key={strategy.strategy}
-                strategy={strategy}
-                totalSavings={result.monthlySavings}
-                warnings={result.warnings}
-                featured={strategyFilter === "all" && strategy.strategy === topStrategyId}
-              />
+                delayMs={index * 70}
+                className={
+                  strategyFilter === "all" && strategy.strategy === topStrategyId
+                    ? "md:col-span-2 xl:col-span-2"
+                    : ""
+                }
+              >
+                <StrategyCard
+                  strategy={strategy}
+                  totalSavings={result.monthlySavings}
+                  warnings={result.warnings}
+                  featured={strategyFilter === "all" && strategy.strategy === topStrategyId}
+                />
+              </Reveal>
             ))}
             {filteredStrategies.length === 0 && (
               <div className="rs-card col-span-full p-6 text-center text-sm text-[var(--rs-muted)]">
@@ -1148,7 +1160,14 @@ function SavingsRingGauge({ percentage }: { percentage: number }) {
   const clamped = Math.max(0, Math.min(100, percentage));
   const radius = 36;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (clamped / 100) * circumference;
+  const targetOffset = circumference - (clamped / 100) * circumference;
+  const [dashOffset, setDashOffset] = useState(circumference);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setDashOffset(targetOffset));
+    return () => cancelAnimationFrame(id);
+  }, [targetOffset]);
+
   return (
     <div
       className="relative flex h-24 w-24 shrink-0 items-center justify-center"
@@ -1173,6 +1192,7 @@ function SavingsRingGauge({ percentage }: { percentage: number }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
+          style={{ transition: "stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1)" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -1253,10 +1273,8 @@ function StrategyCard({
   const barWidth = percentage === null ? 0 : Math.min(100, Math.max(0, Math.abs(percentage)));
   return (
     <article
-      className={`rs-card rs-card-lift flex flex-col justify-between p-5 sm:p-6 ${
-        featured
-          ? "border-[var(--rs-accent)]/60 bg-[var(--rs-card)] md:col-span-2 xl:col-span-2"
-          : ""
+      className={`rs-card rs-card-lift flex h-full flex-col justify-between p-5 sm:p-6 ${
+        featured ? "border-[var(--rs-accent)]/60 bg-[var(--rs-card)]" : ""
       }`}
     >
       <div>
@@ -1308,7 +1326,7 @@ function StrategyCard({
 
         <div className="mt-3 h-2 w-full overflow-hidden rounded-sm bg-[var(--rs-paper)]">
           <div
-            className={`h-full rounded-sm transition-all duration-500 ${
+            className={`rs-bar-anim h-full rounded-sm transition-all duration-500 ${
               strategy.monthlySavings < 0
                 ? "bg-[#d97706]"
                 : featured
@@ -1619,7 +1637,7 @@ function RecommendationCard({
       <div className="mt-3">
         <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[var(--rs-paper)]">
           <div
-            className={`h-full rounded-sm ${best ? "bg-[var(--rs-accent)]" : "bg-[var(--rs-second)]"}`}
+            className={`rs-bar-anim h-full rounded-sm ${best ? "bg-[var(--rs-accent)]" : "bg-[var(--rs-second)]"}`}
             style={{ width: `${costRatioPct}%` }}
           />
         </div>

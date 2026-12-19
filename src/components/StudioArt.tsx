@@ -75,7 +75,7 @@ export function HeroAuditStage() {
       </defs>
 
       {/* Stacked Provider Pricing Cards on Right */}
-      <g className="hidden sm:block">
+      <g className="rs-float-slow hidden sm:block">
         {[
           { label: "OPENAI", sub: "GPT-4o · Cache + Batch", y: 26, x: 472, r: 8, cls: "rs-f-acc" },
           { label: "ANTHROPIC", sub: "Claude · Prefix Cache", y: 108, x: 454, r: 2, cls: "rs-f-sec" },
@@ -159,7 +159,8 @@ export function HeroAuditStage() {
       </g>
 
       {/* Propped Coral Savings Card in Front */}
-      <g transform="translate(384 352) rotate(7)" filter="url(#rs-stage-shadow)">
+      <g className="rs-float">
+        <g transform="translate(384 352) rotate(7)" filter="url(#rs-stage-shadow)">
         <rect width={224} height={116} rx={3} fill="#ef5a3c" />
         <rect x={10} y={10} width={204} height={96} rx={2} fill="none" stroke="rgba(255,255,255,0.45)" strokeDasharray="4 4" />
         <text x={24} y={38} fill="rgba(255,255,255,0.88)" fontSize={10} fontWeight={700} letterSpacing="0.16em">
@@ -172,23 +173,26 @@ export function HeroAuditStage() {
           DEMO · ZERO DOUBLE-COUNTING
         </text>
       </g>
+      </g>
 
       {/* Two-Link Mechanical Drafting Arm Coming Down from Ceiling */}
       <g className="rs-line-art">
         <path d="M388 -60C388 -20 404 4 416 26" className="rs-tube-o" strokeWidth={18} />
         <path d="M388 -60C388 -20 404 4 416 26" className="rs-tube-f" strokeWidth={13} />
         <path d="M388 -60C388 -20 404 4 416 26" className="rs-tube-r" strokeWidth={13} strokeDasharray="1.4 5.5" />
-        <circle cx={416} cy={26} r={20} className="rs-f-acc" />
-        <circle cx={416} cy={26} r={7} className="rs-f-card" />
-        <line x1={416} y1={26} x2={474} y2={148} strokeWidth={16} stroke="var(--rs-line)" />
-        <line x1={416} y1={26} x2={474} y2={148} strokeWidth={11} stroke="var(--rs-card)" />
-        <circle cx={474} cy={148} r={14} className="rs-f-sec" />
-        <circle cx={474} cy={148} r={5} className="rs-f-card" />
-        <line x1={474} y1={148} x2={266} y2={208} strokeWidth={12} stroke="var(--rs-line)" />
-        <line x1={474} y1={148} x2={266} y2={208} strokeWidth={8} stroke="var(--rs-card)" />
-        <circle cx={266} cy={208} r={8} className="rs-f-acc" />
-        <path d="M266 208L244 221" strokeWidth={5.5} />
-        <path d="M244 221L236 226" strokeWidth={2.2} stroke="#ef5a3c" />
+        <g className="rs-arm-live">
+          <circle cx={416} cy={26} r={20} className="rs-f-acc" />
+          <circle cx={416} cy={26} r={7} className="rs-f-card" />
+          <line x1={416} y1={26} x2={474} y2={148} strokeWidth={16} stroke="var(--rs-line)" />
+          <line x1={416} y1={26} x2={474} y2={148} strokeWidth={11} stroke="var(--rs-card)" />
+          <circle cx={474} cy={148} r={14} className="rs-f-sec" />
+          <circle cx={474} cy={148} r={5} className="rs-f-card" />
+          <line x1={474} y1={148} x2={266} y2={208} strokeWidth={12} stroke="var(--rs-line)" />
+          <line x1={474} y1={148} x2={266} y2={208} strokeWidth={8} stroke="var(--rs-card)" />
+          <circle cx={266} cy={208} r={8} className="rs-f-acc" />
+          <path d="M266 208L244 221" strokeWidth={5.5} />
+          <path d="M244 221L236 226" strokeWidth={2.2} stroke="#ef5a3c" />
+        </g>
       </g>
     </svg>
   );
