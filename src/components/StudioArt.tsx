@@ -23,8 +23,8 @@ export function HeroBgArt() {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <path className="rs-dash rs-march" d="M210 660C420 595 620 560 780 470S1100 280 1480 250" />
-      <path className="rs-dash rs-march" d="M490 800C540 680 630 570 760 490" />
+      <path className="rs-dash rs-march" d="M210 725C420 670 620 615 780 515S1100 300 1480 265" />
+      <path className="rs-dash rs-march" d="M510 810C560 700 650 595 770 510" />
 
       {/* Left pneumatic tube + coral actuator + drafting pen */}
       <g className="rs-line-art hidden md:block" transform="translate(0 34)">

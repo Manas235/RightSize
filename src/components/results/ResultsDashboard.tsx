@@ -784,7 +784,7 @@ export function ResultsDashboard() {
         aria-label="Report sections"
         className="print-hide sticky top-[68px] z-30 border-b border-[var(--rs-rule)] bg-[var(--rs-paper)]/95 backdrop-blur-md"
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
+        <div className="rs-no-scrollbar mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8">
           <a
             href="#strategy-heading"
             className="shrink-0 rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-card)] px-3 py-1.5 text-xs font-semibold text-[var(--rs-text)] transition hover:border-[var(--rs-accent)] hover:text-[var(--rs-accent)]"

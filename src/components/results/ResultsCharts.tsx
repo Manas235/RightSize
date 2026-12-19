@@ -56,8 +56,8 @@ export function ResultsCharts({ result }: { result: AnalysisResult }) {
 
   const comparisonRows = useMemo(
     () => [
-      { label: "Current monthly cost", amount: result.currentMonthlyCost },
-      { label: "Optimized monthly cost", amount: result.optimizedMonthlyCost },
+      { label: "Current / mo", amount: result.currentMonthlyCost },
+      { label: "Optimized / mo", amount: result.optimizedMonthlyCost },
     ],
     [result.currentMonthlyCost, result.optimizedMonthlyCost],
   );
@@ -183,7 +183,7 @@ export function ResultsCharts({ result }: { result: AnalysisResult }) {
               <BarChart
                 data={strategyRows}
                 layout="vertical"
-                margin={{ top: 8, right: 16, bottom: 8, left: 8 }}
+                margin={{ top: 8, right: 32, bottom: 8, left: 8 }}
                 accessibilityLayer
               >
                 <CartesianGrid stroke={gridColor} horizontal={false} />

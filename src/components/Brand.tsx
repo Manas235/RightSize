@@ -15,7 +15,7 @@ export function Brand({ compact = false }: BrandProps) {
         rightsize
       </span>
       <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-accent)]" aria-hidden="true" />
-      <span className="hidden text-xs font-medium text-[var(--rs-muted)] sm:inline">
+      <span className="hidden whitespace-nowrap text-xs font-medium text-[var(--rs-muted)] lg:inline">
         LLM cost studio
       </span>
     </Link>

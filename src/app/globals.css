@@ -198,15 +198,24 @@ body {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(242, 241, 236, 0.92);
+  background: rgba(242, 241, 236, 0.97);
   color: var(--rs-text);
-  backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
   border-bottom: 1px solid var(--rs-rule);
 }
 
 :root[data-theme="dark"] .rs-nav {
-  background: rgba(19, 20, 23, 0.94);
+  background: rgba(19, 20, 23, 0.97);
+}
+
+.rs-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rs-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .rs-nav-link {
