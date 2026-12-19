@@ -21,12 +21,12 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "TokenWise — Smarter models. Lower AI costs.",
-    template: "%s | TokenWise",
+    default: "Rightsize — Smarter models. Lower AI costs.",
+    template: "%s | Rightsize",
   },
   description:
     "Analyze LLM workloads and identify evidence-based model, caching, batching, routing and capacity strategies to lower AI costs.",
-  applicationName: "TokenWise",
+  applicationName: "Rightsize",
   keywords: [
     "LLM cost optimization",
     "AI cost analysis",
@@ -34,19 +34,19 @@ export const metadata: Metadata = {
     "model routing",
     "prompt caching",
   ],
-  authors: [{ name: "TokenWise" }],
-  creator: "TokenWise",
-  publisher: "TokenWise",
+  authors: [{ name: "Rightsize" }],
+  creator: "Rightsize",
+  publisher: "Rightsize",
   robots: {
     index: true,
     follow: true,
   },
   openGraph: {
     type: "website",
-    title: "TokenWise — Smarter models. Lower AI costs.",
+    title: "Rightsize — Smarter models. Lower AI costs.",
     description:
       "A transparent LLM cost analysis workspace for comparing models and optimization strategies.",
-    siteName: "TokenWise",
+    siteName: "Rightsize",
   },
   icons: {
     icon: "/tokenwise-mark.svg",

@@ -154,7 +154,7 @@ function ReportContent({
     <>
       <div className="border-b border-[var(--rs-rule)] pb-7">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
-          Shared TokenWise analysis · Read-only snapshot
+          Shared Rightsize analysis · Read-only snapshot
         </p>
         <h1 className="rs-serif mt-2.5 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
           LLM cost outlook

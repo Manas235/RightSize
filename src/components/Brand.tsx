@@ -9,10 +9,10 @@ export function Brand({ compact = false }: BrandProps) {
     <Link
       href="/"
       className="inline-flex items-baseline gap-2 rounded-sm text-[var(--rs-text)]"
-      aria-label="TokenWise home"
+      aria-label="Rightsize home"
     >
       <span className={`rs-serif italic tracking-tight ${compact ? "text-[24px]" : "text-[28px]"}`}>
-        tokenwise
+        rightsize
       </span>
       <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-accent)]" aria-hidden="true" />
       <span className="hidden text-xs font-medium text-[var(--rs-muted)] sm:inline">

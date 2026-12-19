@@ -5,7 +5,7 @@ import { isValidPublicReportToken } from "@/lib/report-token";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const alt = "TokenWise public report cost savings";
+export const alt = "Rightsize public report cost savings";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -58,7 +58,7 @@ export default async function Image({
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
               <div style={{ fontSize: 42, fontStyle: "italic", fontFamily: "serif" }}>
-                tokenwise
+                rightsize
               </div>
               <div
                 style={{

@@ -18,7 +18,7 @@ export function buildPublicReportMetadata(
   const imageUrl = new URL(publicReportImagePath(token), base).toString();
   if (!available) {
     return {
-      title: "Shared TokenWise report",
+      title: "Shared Rightsize report",
       description: "This report is unavailable.",
       robots: { index: false, follow: false, noarchive: true },
       referrer: "no-referrer",
@@ -26,24 +26,24 @@ export function buildPublicReportMetadata(
   }
 
   return {
-    title: "Shared TokenWise report",
-    description: "A read-only TokenWise cost analysis shared by its owner.",
+    title: "Shared Rightsize report",
+    description: "A read-only Rightsize cost analysis shared by its owner.",
     robots: { index: false, follow: false, noarchive: true },
     referrer: "no-referrer",
     openGraph: {
       type: "website",
-      title: "TokenWise shared cost analysis",
+      title: "Rightsize shared cost analysis",
       description: "Estimated monthly and annual LLM cost savings.",
       images: [{
         url: imageUrl,
         width: PUBLIC_REPORT_OG_SIZE.width,
         height: PUBLIC_REPORT_OG_SIZE.height,
-        alt: "TokenWise public report cost savings",
+        alt: "Rightsize public report cost savings",
       }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "TokenWise shared cost analysis",
+      title: "Rightsize shared cost analysis",
       description: "Estimated monthly and annual LLM cost savings.",
       images: [imageUrl],
     },

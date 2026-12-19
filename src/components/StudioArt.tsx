@@ -66,7 +66,7 @@ export function HeroAuditStage() {
       viewBox="0 -40 720 560"
       className="h-auto w-full overflow-visible"
       role="img"
-      aria-label="Illustrative TokenWise cost audit showing model downgrade, caching, batching, and routing savings across LLM providers"
+      aria-label="Illustrative Rightsize cost audit showing model downgrade, caching, batching, and routing savings across LLM providers"
     >
       <defs>
         <filter id="rs-stage-shadow" x="-20%" y="-20%" width="140%" height="150%">
@@ -108,7 +108,7 @@ export function HeroAuditStage() {
         <rect x={24} y={-88} width={324} height={290} fill="#ffffff" stroke="rgba(0,0,0,0.08)" />
         <rect x={34} y={-78} width={304} height={270} fill="none" stroke="#1f2b5c" strokeWidth={2} />
         <text x={186} y={-50} textAnchor="middle" fill="#1f2b5c" fontSize={11.5} letterSpacing="0.2em" className="rs-serif">
-          TOKENWISE AUDIT · DEMO
+          RIGHTSIZE AUDIT · DEMO
         </text>
         <line x1={58} y1={-36} x2={314} y2={-36} stroke="rgba(28,28,30,0.14)" strokeDasharray="4 4" />
 
@@ -154,7 +154,7 @@ export function HeroAuditStage() {
         <path d="M0 144L186 226L372 144V312H0Z" fill="#ffffff" stroke="rgba(0,0,0,0.12)" strokeWidth={1} />
         <path d="M0 312L152 210M372 312L220 210" fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth={1.2} />
         <text x={186} y={284} textAnchor="middle" fill="#1f2b5c" fontSize={8.5} letterSpacing="0.18em" opacity={0.75} className="rs-serif">
-          TOKENWISE | DETERMINISTIC COST ENGINE
+          RIGHTSIZE | DETERMINISTIC COST ENGINE
         </text>
       </g>
 

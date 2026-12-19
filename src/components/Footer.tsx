@@ -48,7 +48,7 @@ export function Footer() {
               Calculations are deterministic TypeScript grounded in official provider pricing with visible assumptions and verification dates.
             </p>
             <a
-              href="https://github.com/Manas235/Tokenwise"
+              href="https://github.com/Manas235/Rightsize"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--rs-text)] underline decoration-[var(--rs-accent)] underline-offset-4 hover:text-[var(--rs-accent)]"
@@ -59,7 +59,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--rs-rule)] pt-5 text-xs text-[var(--rs-muted)]">
-          <span>TokenWise · LLM Cost Intelligence</span>
+          <span>Rightsize · LLM Cost Intelligence</span>
           <span>Deterministic TypeScript cost engine · Zero sign-up required</span>
         </div>
       </div>

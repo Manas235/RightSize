@@ -152,7 +152,7 @@ export function LeadCaptureForm({
           className="mt-1 h-4 w-4 accent-[#ef5a3c]"
         />
         <span>
-          I agree to TokenWise storing these details for this request and contacting me about it.
+          I agree to Rightsize storing these details for this request and contacting me about it.
         </span>
       </label>
       <label

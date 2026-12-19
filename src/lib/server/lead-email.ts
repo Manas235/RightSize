@@ -22,13 +22,13 @@ export async function deliverLeadEmail(
   from: string,
 ): Promise<{ delivered: boolean; error?: string }> {
   const subject = payload.ctaType === "meterline-consultation"
-    ? "Your TokenWise optimization analysis"
-    : "Your TokenWise price-drop watch";
+    ? "Your Rightsize optimization analysis"
+    : "Your Rightsize price-drop watch";
   const intro = payload.ctaType === "meterline-consultation"
     ? "Your estimated savings opportunity may warrant a Meterline consultation."
     : "We have saved your request for future price-drop updates.";
   const text = `${intro}\n\nView the relevant analysis: ${payload.reportUrl}\n\nThe public report link may expire and estimates are not guaranteed savings or provider quotes.`;
-  const html = `<p>${intro}</p><p><a href="${payload.reportUrl}">View the relevant TokenWise analysis</a></p><p>The public report link may expire and estimates are not guaranteed savings or provider quotes.</p>`;
+  const html = `<p>${intro}</p><p><a href="${payload.reportUrl}">View the relevant Rightsize analysis</a></p><p>The public report link may expire and estimates are not guaranteed savings or provider quotes.</p>`;
 
   try {
     const response = await sender({

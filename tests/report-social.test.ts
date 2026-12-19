@@ -17,7 +17,7 @@ describe("public report social metadata", () => {
       url: `https://tokenwise.example/reports/${"A".repeat(43)}/opengraph-image`,
       width: 1200,
       height: 630,
-      alt: "TokenWise public report cost savings",
+      alt: "Rightsize public report cost savings",
     }]);
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",

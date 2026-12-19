@@ -588,7 +588,7 @@ export function ResultsDashboard() {
             <div className="flex items-center justify-between border-b border-dashed border-black/20 pb-3">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#1f2b5c]">
-                  TOKENWISE AUDIT RECEIPT
+                  RIGHTSIZE AUDIT RECEIPT
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-[#5b5954]">
                   Verified catalogue · {result.catalogueVerifiedOn}
@@ -696,7 +696,7 @@ export function ResultsDashboard() {
           ) : savingsMessage.kind === "limited" ? (
             <div className="mt-4">
               <p className="max-w-3xl text-sm leading-6 text-[#f4f2ea]/80">
-                Register for future price-drop updates. TokenWise will send a relevant read-only
+                Register for future price-drop updates. Rightsize will send a relevant read-only
                 report link where delivery is available; this does not guarantee a discount or
                 future price change.
               </p>

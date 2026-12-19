@@ -73,7 +73,7 @@ export function createAnalysisSummary(result: AnalysisResult): string {
     ? selectedStrategies.join(", ")
     : "none";
   return [
-    "TokenWise estimated LLM cost summary",
+    "Rightsize estimated LLM cost summary",
     `Workloads analyzed: ${result.workloadBreakdown.length}`,
     `Current monthly estimate: ${formatCurrency(result.currentMonthlyCost)}`,
     `Optimized monthly estimate: ${formatCurrency(result.optimizedMonthlyCost)}`,

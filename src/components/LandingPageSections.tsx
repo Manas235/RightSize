@@ -50,7 +50,7 @@ const strategies = [
 
 const faqs = [
   {
-    question: "Does TokenWise use AI to calculate costs?",
+    question: "Does Rightsize use AI to calculate costs?",
     answer:
       "No. Every cost, savings, and strategy number is calculated in deterministic TypeScript using your workload inputs and our maintained pricing catalogue.",
   },
@@ -242,7 +242,7 @@ export function Strategies() {
                 “Never stack discounts a provider won’t honor on your invoice.”
               </h3>
               <p className="mt-3 text-sm leading-6 text-[#5b5954]">
-                TokenWise evaluates strategies in a documented order and flags every limitation next
+                Rightsize evaluates strategies in a documented order and flags every limitation next
                 to the number.
               </p>
             </div>
@@ -291,7 +291,7 @@ export function Benefits() {
               Savings you can inspect, not promises you have to trust.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-8 text-[var(--rs-muted)]">
-              TokenWise is built around deterministic math and visible limitations, so engineering
+              Rightsize is built around deterministic math and visible limitations, so engineering
               and finance can agree on what changed and why.
             </p>
           </div>
