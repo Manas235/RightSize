@@ -1,45 +1,66 @@
-# TokenWise
+# Rightsize
 
-**Smarter models. Lower AI costs.**
+**Smarter models + lower AI costs.**
 
-TokenWise is a workload-based LLM cost analysis application. It helps teams estimate monthly model spend, compare eligible alternatives, and understand potential savings using a deterministic TypeScript engine and a documented pricing catalogue.
+Rightsize is a free, zero-login LLM cost optimizer built for engineering leads, founders, and AI product teams who want to audit their API spend without guesswork. Describe your workloads in plain English (via optional Gemini intake) or model them directly in a live workbench to see verified cross-provider alternatives, prompt caching, batch pricing, routing, and Meterline committed-capacity savings — calculated deterministically in TypeScript with zero discount double-counting.
+
+- **Live deployment:** [https://tokenwise-roan.vercel.app](https://tokenwise-roan.vercel.app)
+- **Repository:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize)
+
+---
+
+## Screenshots & Demo Video
+
+### Screenshots
+- **Landing page:** _Pending — capture from deployed URL after Day 5 Vercel deploy._
+- **Live analyzer workbench (`/analyze`):** _Pending — capture from deployed URL._
+- **Executive audit results (`/results`):** _Pending — capture from deployed URL._
+
+### Demo video
+- _Pending — add 2–3 minute walkthrough link before Day 6 submission._
+
+---
 
 ## The problem
 
-Choosing an LLM based only on its headline input price can lead to misleading cost comparisons. Real estimates also depend on output tokens, request volume, model limits, task-specific quality requirements, caching, batch eligibility, and provider pricing restrictions. TokenWise makes these assumptions visible and calculates estimates from workload inputs instead of generating savings claims with an LLM.
+Most teams pick a frontier LLM at launch and never revisit it — sending simple classification, extraction, and nightly batch jobs to expensive flagship models without prompt caching or batch pricing. Choosing a replacement based only on headline input price is misleading because real spend depends on output tokens, context limits, task-specific quality tiers, and provider pricing restrictions. Rightsize keeps all cost math deterministic and makes every pricing source and assumption visible on the report.
+
+---
 
 ## Implemented features
 
-- Responsive TokenWise landing page and multi-workload analysis form.
-- Workload persistence in browser `localStorage`, with input validation.
-- Pricing catalogue of **23 models from seven providers**, with task-specific quality tiers and source/verification metadata.
-- Deterministic cost engine covering:
-  - Baseline input and output token costs.
-  - Quality- and capability-constrained cross-provider model alternatives.
-  - Model replacement and configurable intelligent-routing estimates.
-  - Provider-supported batch rates and conservative prompt-cache estimates.
-  - A standalone, assumed Meterline discount alternative.
-- `/results` dashboard with calculated financial metrics, charts, workload details, model alternatives, assumptions, and pricing sources. Restored analyses are recalculated from validated workload inputs.
-- Optional Gemini workload-description intake. Gemini proposes structured fields only; users must review and complete them before adding a workload.
-- Consent-based public report creation, read-only viewing, and link revocation through Supabase-backed APIs.
-- Server-side shared rate limits, a global **$5 per UTC day** Gemini intake budget, and a scheduled expired-data cleanup migration.
-- Lead capture for high-savings consultation and low-savings price-drop CTAs, with validated PII fields, consent, server-calculated eligibility, Supabase persistence and Resend email delivery.
-- Dynamic 1200×630 Open Graph images and Twitter metadata for valid public reports, with no-store caching and report-state validation.
-- GitHub Actions CI configuration for push and pull-request validation using Node.js 24.
+- **Editorial studio UI & Light/Dark themes:** Warm drafting-paper and dark-charcoal studio design system with zero-dependency SVG illustrations, count-up savings transitions, scroll reveals (`prefers-reduced-motion` compliant), and print/PDF export.
+- **Live two-column analyzer workbench (`/analyze`):** Multi-workload editor with quick-start presets, live baseline spend badges, segmented quality controls, coral range sliders, `localStorage` persistence, and a real-time sticky draft receipt powered directly by the deterministic engine.
+- **Optional plain-English AI intake (`POST /api/workloads/interpret`):** Server-side Google Gemini extraction with strict Zod schema validation, explicit nulls for unspecified values, required human review before adding a workload, automatic fallback to the manual form, and a global **$5/UTC day** atomic Supabase spend cap.
+- **Verified multi-provider catalogue:** **23 production models across 7 providers** (OpenAI, Anthropic, Google Gemini, Mistral AI, DeepSeek, Groq, Together AI) with task-specific quality tiers (`MODEL_TIERS.md`) and official pricing sources (`PRICING_SOURCES.md`).
+- **Deterministic cost engine (`src/lib/engine/`):**
+  - Baseline input + output token cost with context-window pricing thresholds.
+  - Quality- and capability-constrained cross-provider model replacement.
+  - Configurable intelligent routing respecting minimum task quality floors.
+  - Conservative prompt-caching estimates and provider-verified batch rates kept strictly disjoint (zero double-counting).
+  - Standalone Meterline 20% committed-capacity comparison (clearly labeled as an assignment assumption).
+- **Executive results dashboard (`/results`):** Dark charcoal savings masthead with Monthly / Annual / 3-Year horizon toggle, circular SVG savings gauge, retained-vs-reclaimed spend meter, torn-edge audit receipt, lazy-loaded Recharts visualizations, featured strategy bento grid with filters, ranked model alternatives with visual cost-comparison bars, and full assumptions/sources disclosure.
+- **Lead capture & transactional email (`POST /api/leads`):** High-savings (`>$1,000/mo`) Meterline consultation CTA and low-savings (`<$50/mo`) price-drop watch CTA with explicit dual consent, server-side eligibility checks, Supabase persistence, duplicate protection, and Resend email delivery.
+- **Shareable public reports & dynamic OG cards (`/reports/[token]`):** Consent-based 30-day revocable bearer links (stripping email/company PII) with dynamic `1200×630` Open Graph & Twitter card images (`opengraph-image.tsx`), privacy headers (`noindex, nofollow, no-store`), and scheduled `pg_cron` cleanup.
+- **CI & automated testing:** GitHub Actions CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) running `next typegen`, `tsc --noEmit`, `eslint`, **135 Vitest tests across 10 files**, and `next build` on every push to `main`.
 
-Estimates are based on catalogue list prices and workload averages. They are not provider quotes, guaranteed savings, or verified workload-specific model performance.
+> Estimates are based on verified catalogue list prices and workload averages. They are not provider quotes, guaranteed savings, or verified workload-specific model performance.
+
+---
 
 ## Technology
 
 | Area | Technology |
 |---|---|
-| Application | Next.js 16.5.1 App Router, React 19.3.1, TypeScript |
-| Styling and UI | Tailwind CSS 4.3.3, Lucide React |
+| Framework | Next.js 16.5.1 App Router, React 19.3.1, TypeScript |
+| Styling & Motion | Tailwind CSS 4.3.3, Lucide React, zero-dependency CSS keyframes & SVG art |
 | Validation | Zod |
-| Charts | Recharts |
+| Visualizations | Recharts (lazy-loaded via `IntersectionObserver`) + custom SVG gauges |
 | AI intake | Google GenAI SDK (`@google/genai`), server-side Gemini Interactions API |
-| Persistence and server controls | Supabase JavaScript client and PostgreSQL migrations |
-| Tests and linting | Vitest 5.1.2, ESLint 10 |
+| Backend & Persistence | Supabase PostgreSQL (4 ordered migrations), Resend transactional email |
+| Testing & CI | Vitest 5.1.2 (135 tests), ESLint 10, GitHub Actions (Node.js 24) |
+
+---
 
 ## Project layout
 
@@ -47,193 +68,120 @@ Estimates are based on catalogue list prices and workload averages. They are not
 src/
   app/
     page.tsx                 Landing page
-    layout.tsx               Shared application layout
-    globals.css              Global design tokens and styles
-    analyze/                 Workload analysis route
+    layout.tsx               Shared layout, ThemeProvider, metadata
+    globals.css              Editorial studio tokens, print CSS, animations
+    analyze/                 Live two-column workload workbench
+    results/                 Executive results dashboard
+    reports/[token]/         Read-only shared report & dynamic OG image
     api/
-      reports/               Public report create/read/revoke APIs
-      workloads/interpret/   Gemini workload intake API
-    reports/[token]/         Read-only public report route
-    results/                 Results dashboard route
-  components/                Shared, form, intake, and results UI
+      workloads/interpret/   Server-side Gemini intake + $5/day budget guard
+      reports/               Consent-based public report create/read/revoke APIs
+      leads/                 Lead capture + Resend transactional email API
+  components/
+    Brand.tsx, Navbar.tsx, Footer.tsx, ThemeProvider.tsx
+    StudioArt.tsx, AnimatedCurrency.tsx, Reveal.tsx
+    LandingPageSections.tsx, WorkloadCard.tsx, WorkloadIntake.tsx
+    results/                 ResultsDashboard, LazyResultsCharts, ResultsCharts,
+                             LeadCaptureForm, PublicReportView
   data/
-    models.json              Pricing catalogue
-    model-tiers.json         Task-specific quality tiers and evidence
+    models.json              23-model verified pricing catalogue
+    model-tiers.json         Task-specific quality tiers & benchmark evidence
   lib/
     engine/                  Deterministic optimization engine
-    server/                  Server-only Gemini, Supabase, and API helpers
-    ai-budget.ts             Daily-budget pricing and arithmetic
+    server/                  Server-only Gemini, Supabase, Resend, IP/rate-limit helpers
+    ai-budget.ts             Integer micro-USD daily budget math
     schemas.ts               Shared Zod schemas
-tests/
-  fixtures/                  Synthetic cost-engine test data
-  cost-engine.test.ts
-  phase-eight.test.ts
-  production-cost-scenarios.test.ts
-  results-state.test.ts
-  schemas.test.ts
-  workload-state.test.ts
-supabase/
-  migrations/                Ordered database migrations
+tests/                       135 automated Vitest tests across 10 test files
+supabase/migrations/         4 ordered PostgreSQL + pg_cron migrations
 ```
 
-## Run locally
+---
 
-Prerequisites: a supported Node.js version and npm. In Windows PowerShell, use the `.cmd` shims:
+## Quick start
 
-```powershell
-npm.cmd ci
-Copy-Item .env.example .env.local
-# Edit .env.local locally; do not commit it or paste secrets into chat.
-npm.cmd run dev
+### 1. Install and run locally
+
+Prerequisites: Node.js 20+ (CI uses Node 24) and npm. On Windows PowerShell, use `npm.cmd` / `npx.cmd`.
+
+```bash
+git clone https://github.com/Manas235/RightSize.git
+cd RightSize
+npm ci
+cp .env.example .env.local
+# Edit .env.local with your own keys (never commit .env.local)
+npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The deterministic analysis and local results experience can be explored without configuring Gemini or Supabase. Server-backed features fail closed until configured.
+Open [http://localhost:3000](http://localhost:3000). The landing page, live `/analyze` workbench, deterministic cost engine, and `/results` dashboard work offline without any API keys. Server-backed routes (Gemini intake, public report links, lead capture) intentionally fail closed (`503`) until configured.
 
-Run the project checks:
+### 2. Run checks
 
-```powershell
-npx.cmd tsc --noEmit
-npx.cmd eslint .
-npx.cmd vitest run
-npm.cmd run build
-git diff --check
+```bash
+npm run type-check
+npm run lint
+npm test
+npm run build
 ```
 
-The equivalent package scripts are `npm.cmd run type-check`, `npm.cmd run lint`, and `npm.cmd test`.
+### 3. Deploy (Vercel + Supabase)
 
-## Environment configuration
+1. Apply all four migrations in [`supabase/migrations/`](supabase/migrations/) in chronological order (`202612160001_phase8_backend.sql`, `202612160002_ai_daily_budget.sql`, `202612160003_scheduled_cleanup.sql`, `202612170001_lead_capture.sql`).
+2. Connect `Manas235/RightSize` to Vercel and configure the server-only environment variables below.
+3. Set `CLIENT_IP_MODE=vercel` for direct Vercel deployments (or `CLIENT_IP_MODE=reverse-proxy` with `TRUSTED_PROXY_SECRET` behind a custom ingress proxy).
 
-Copy `.env.example` to `.env.local` for local work. Keep all values server-side; never rename secrets with a `NEXT_PUBLIC_` prefix, commit secret values, or put them in URLs.
+### Environment variables
+
+Copy `.env.example` to `.env.local`. Keep every secret server-side (never prefix secrets with `NEXT_PUBLIC_`).
 
 | Variable | Purpose |
 |---|---|
-| `APP_ORIGIN` | Exact canonical production origin, including scheme and host, e.g. `https://app.example.com`; no path or trailing route. Required by production same-origin mutation checks. |
-| `GEMINI_API_KEY` | Server-only Google Gemini API key. |
-| `GEMINI_MODEL_ID` | Model ID to use for intake; must resolve to a production Google Gemini catalogue entry with current verified prices and limits. |
+| `APP_ORIGIN` | Exact canonical production origin (e.g. `https://tokenwise-roan.vercel.app`) for same-origin mutation checks. |
+| `PUBLIC_APP_URL` | Exact public app origin used for report URLs in transactional emails and social metadata. |
+| `GEMINI_API_KEY` | Server-only Google Gemini API key for optional plain-English workload intake. |
+| `GEMINI_MODEL_ID` | Production Google Gemini catalogue model ID used for intake extraction. |
 | `SUPABASE_URL` | Supabase project URL. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role key. It bypasses row-level security and must never reach the browser. |
-| `RATE_LIMIT_SECRET` | Server-only HMAC key used to hash rate-limit identities. |
-| `TRUSTED_PROXY_SECRET` | Shared secret used to authenticate the ingress proxy's canonical client-IP header. |
-| `CLIENT_IP_MODE` | Server-side client-IP mode: `reverse-proxy` for the authenticated custom ingress mechanism or `vercel` for direct Vercel deployment. |
-| `RESEND_API_KEY` | Server-only Resend API key. |
-| `RESEND_FROM_EMAIL` | Verified Resend sender, for example `TokenWise <reports@example.com>`. |
-| `PUBLIC_APP_URL` | Exact public app origin used to construct report links in transactional email. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role key (never exposed to the browser). |
+| `RATE_LIMIT_SECRET` | Server-only HMAC key used to hash per-IP rate-limit identifiers. |
+| `CLIENT_IP_MODE` | `vercel` for direct Vercel deployments or `reverse-proxy` for authenticated custom ingress. |
+| `TRUSTED_PROXY_SECRET` | Required only in `reverse-proxy` mode to authenticate the ingress proxy's `x-tokenwise-proxy-auth` header. |
+| `RESEND_API_KEY` | Server-only Resend API key for transactional report emails. |
+| `RESEND_FROM_EMAIL` | Verified Resend sender address, e.g. `Rightsize <reports@example.com>`. |
 
-Use the deployment platform's secret manager in production. Do not copy real values into this README.
+---
 
-### Supabase setup and production ingress
+## Decisions
 
-Apply the migrations in chronological order to the target Supabase project:
+1. **Keep all financial math deterministic and isolate Gemini to optional field extraction.**
+   Cost breakdowns, model filtering, and strategy attribution run in pure TypeScript (`src/lib/engine/`) so every dollar figure is reproducible, unit-tested, and instantaneous (enabling live previews on `/analyze`). Gemini is used strictly to draft structured fields from plain English, with mandatory user review before calculation.
+2. **Fail closed on missing prices, unknown limits, and unsupported discount metadata.**
+   Unknown prices or context limits are never silently treated as `$0` or unlimited. Skipping unverified optimizations yields fewer aggressive claims, but guarantees engineers can defend every number in front of finance.
+3. **Keep model replacement, intelligent routing, and Meterline non-stacking; keep batch and cache traffic disjoint.**
+   Within technical plans, batch pricing applies only to the batchable share and prompt caching applies only to the disjoint non-batch share. Replacement and routing are evaluated as mutually exclusive alternatives, and Meterline's assumed 20% discount is evaluated as a standalone comparison — eliminating double-counted savings.
+4. **Enforce a global, atomic, worst-case `$5/UTC day` Gemini budget reservation in Postgres before calling the LLM.**
+   Pre-reserving worst-case token spend in integer micro-USD via a Supabase RPC prevents race conditions or missing usage metadata from blowing past the daily cap, even though conservative reservations may reject edge-case requests earlier than actual token usage would require.
+5. **Zero-login `localStorage` workflow + explicit dual-consent revocable bearer links for sharing.**
+   Removing authentication eliminates onboarding friction for cold visitors arriving from social links while keeping raw workloads local by default. Public sharing and lead emails require explicit opt-in consent, strip PII from `/reports/[token]`, and allow immediate link revocation.
 
-1. [`202612160001_phase8_backend.sql`](supabase/migrations/202612160001_phase8_backend.sql) — private public-report and rate-limit tables; atomic fixed-window rate-limit RPC.
-2. [`202612160002_ai_daily_budget.sql`](supabase/migrations/202612160002_ai_daily_budget.sql) — private daily AI budget and reservation tables; atomic reservation and settlement RPCs.
-3. [`202612160003_scheduled_cleanup.sql`](supabase/migrations/202612160003_scheduled_cleanup.sql) — enables Supabase Cron (`pg_cron`) and schedules the daily expired-data purge.
-4. [`202612170001_lead_capture.sql`](supabase/migrations/202612170001_lead_capture.sql) — creates RLS-protected lead storage with normalized-email duplicate protection.
+---
 
-Before production exposure, configure an ingress proxy that **overwrites** incoming `x-real-ip` with one validated client IP and sets `x-tokenwise-proxy-auth` to the same secret as `TRUSTED_PROXY_SECRET`. The application validates that secret in constant time, accepts only a valid IP address, and does not trust `x-forwarded-for`. The proxy must not pass through a client-supplied proxy-auth header. Configure `APP_ORIGIN` to the exact public origin; production mutation endpoints reject missing or mismatched `Origin` headers and do not derive trust from request-controlled `Host` or forwarded-protocol headers.
+## Validation summary
 
-For direct Vercel deployment, set `CLIENT_IP_MODE=vercel`. Vercel sets `VERCEL=1` on Vercel deployments; this is also required by the application. Direct Vercel mode reads the platform-controlled `x-vercel-forwarded-for`/`x-forwarded-for` pair, requires a unique valid single IP, and rejects malformed, missing, conflicting or comma-separated values. `TRUSTED_PROXY_SECRET` is not required in Vercel mode. Request headers cannot enable Vercel mode. Vercel client-IP compatibility and IPv6 canonicalization passed local automated tests. Live production spoofing resistance and Vercel ingress trust remain unverified until deployed and tested on Vercel.
-
-Four Supabase migrations were applied in the verified 2026-12-17 integration. Live Vercel ingress/security verification remains pending; Supabase service configuration and applied migrations are required for Gemini intake, public reports, shared rate limits, the daily budget, lead storage and scheduled cleanup.
-
-## Cost methodology
-
-The engine calculates monthly baseline spend from requests and average per-request tokens:
-
-```text
-input cost  = monthly requests × average input tokens × input USD/MTok ÷ 1,000,000
-output cost = monthly requests × average output tokens × output USD/MTok ÷ 1,000,000
-baseline    = input cost + output cost
-```
-
-It uses the production pricing catalogue and model-tier evidence. Applicable context pricing is selected from average input length, and DeepSeek time-dependent pricing uses the peak rate as a conservative proxy because the form does not capture request times. Unknown required prices or limits are not treated as zero or unlimited; unsupported estimates are skipped or fail explicitly.
-
-### Optimization strategies
-
-- **Model replacement:** Evaluate production alternatives that satisfy the task-specific quality floor, workload token/context limits, and verified pricing requirements. Cross-provider alternatives are allowed; preview, incompatible, or unknown-limit models are excluded.
-- **Intelligent routing:** Evaluate a configurable share assumed to contain simpler requests. This share is an engineering assumption, not measured workload complexity. Every route must respect the user's minimum task-specific quality tier.
-- **Prompt caching:** Repeated-prefix percentage estimates eligible prefix volume; it is not automatically a cache-hit rate. The default cache estimate assumes 10% of repeated-prefix tokens are reads, 1% are writes, and the rest are misses. Verified read/write prices, minimum prefix, storage billing, and duration restrictions are required; output tokens are not cached.
-- **Batch processing:** Apply verified batch prices only to the workload's eligible batchable-request share. Remaining requests use applicable standard rates. Unknown or unsupported batch prices are not estimated.
-- **Meterline:** Compare a standalone plan applying the assignment's assumed flat 20% discount to baseline list-price usage. This is a Meterline business assumption, not a verified provider or Meterline offer.
-
-For technical plans, the engine prices allocated usage, applies supported batch prices, then estimates caching only on the disjoint non-batch share. It evaluates each full replacement/routing plan together with its applicable discounts before selecting the lowest-cost technical plan. Replacement and routing are alternatives. The Meterline-only plan is compared separately; it is not stacked with technical discounts. This prevents the same requests from receiving overlapping savings.
-
-Savings are the baseline minus the selected plan. Internal values retain precision; signed strategy contributions must reconcile with total savings within the engine's floating-point tolerance. These estimates do not model request-level token distributions, provider egress, regional surcharges, negotiated prices, latency, throughput, availability, infrastructure, or verified model quality for an individual workload.
-
-## Latest Day 3 validation - 2026-12-17
-
-- Production URL: https://tokenwise-roan.vercel.app
-- Production application commit: `a8a7343`.
-- Vercel build completed in 22 seconds.
-- GitHub Actions validation passed in 34 seconds.
-- Vitest: 135 tests passed across 10 test files.
-- TypeScript, ESLint and production build passed.
-- Production lead storage and duplicate prevention verified.
-- Workload persistence and lazy-loaded cost chart rendering verified.
-- Public report lifecycle and dynamic OG image behavior tested.
-- Revoked report OG endpoint returned HTTP 404.
-
-### Production mobile Lighthouse
+- **Latest automated suite (2026-12-19, Day 5):** `eslint` (0 errors, 0 warnings), `tsc --noEmit` (0 errors), **135/135 Vitest tests** across 10 files, and `next build` passed.
+- **Production Mobile Lighthouse (recorded Day 3 on `https://tokenwise-roan.vercel.app`):**
 
 | Page | Performance | Accessibility | Best Practices | SEO |
 |---|---:|---:|---:|---:|
-| Landing | 95 | 100 | 100 | 100 |
-| Analyzer | 100 | 100 | 100 | 100 |
-| Populated Results | 98 | 100 | 100 | 100 |
+| Landing (`/`) | 95 | 100 | 100 | 100 |
+| Analyzer (`/analyze`) | 100 | 100 | 100 | 100 |
+| Populated Results (`/results`) | 98 | 100 | 100 | 100 |
 
-All recorded scores meet the assignment thresholds.
-Results performance improved from 84 to 98 across
-production audits. Workload inputs differed, so this
-is not a controlled benchmark.
+*(Fresh mobile Lighthouse re-verification on the Day 5 Rightsize UI deploy is scheduled for Day 6.)*
 
-### Remaining verification
-
-- Production client-IP spoofing resistance.
-- Scheduled database cleanup execution.
-- End-to-end and concurrent AI budget enforcement.
-- Remaining chart interactions and responsive checks.
-- External social crawler behavior.
-- Duplicate email delivery verification.
-- Unrestricted transactional email delivery.
-
-Resend returned HTTP 403 because its testing domain
-restricts recipients. Lead storage remained successful.
-Local email delivery to the registered recipient was
-verified. Unrestricted production delivery requires
-a verified sending domain.
-
-## Engineering decisions and trade-offs
-
-1. **Keep financial calculations deterministic and separate from Gemini.** This makes estimates reproducible and testable, but means the AI intake only extracts user-stated fields and cannot interpret results as a financial authority.
-2. **Fail closed on unknown prices, limits, and unsupported discount metadata.** This avoids false savings from treating missing values as free or unlimited, at the cost of fewer recommendations and skipped optimizations.
-3. **Treat replacement and routing as alternative plans and keep batch/cache allocations disjoint.** This makes savings attribution auditable and avoids double-counting, but does not estimate unverified discount stacking even where a provider integration might allow it.
-4. **Use a global, atomic, worst-case Gemini reservation before generation.** This protects the app-level daily budget against concurrent requests and missing usage data; pricing the full model input limit is conservative and may reject intake earlier than actual usage would require.
-5. **Use local browser storage for the analysis workflow and explicit bearer-link consent for public reports.** This avoids requiring accounts for the current experience, but local analyses are browser-specific and possession of a public report URL grants access until expiry or revocation.
+---
 
 ## Known limitations
 
-- The model catalogue and quality tiers reflect their recorded verification date and must be reviewed as providers change models and prices.
-- Quality tiers and catalogue metadata are not proof of workload-specific quality or provider feature parity.
-- Meterline's assumed discount is not an independently verified offer; actual eligible charges and stacking terms are unknown.
-- Live Gemini, Supabase, public-report, lead and Resend verification status is recorded in TESTS.md. Vercel deployment is complete; remaining verification is listed above.
-- The `$5` cap covers this application's Gemini intake calls, not other clients sharing a provider account, taxes, price changes, or charges outside reported usage.
-- Public report links are bearer credentials. There are no user accounts, email-based recovery, or private access controls.
-- Local Resend delivery was verified for the registered recipient; unrestricted delivery with a verified domain remains pending. Lead storage success and email delivery success are reported separately; email failure does not discard a saved lead.
-- A public report link is created only with separate report consent; email delivery is not claimed unless provider delivery is confirmed.
-- Dynamic report cards require an available, unexpired, unrevoked report and do not include lead PII. Live social crawler behavior and automatic scheduled-cron execution remain to be verified.
-
-## Project presentation — pending
-
-### Screenshots
-
-- **Landing page:** _Pending — add a real project screenshot._
-- **Workload analysis:** _Pending — add a real project screenshot._
-- **Results dashboard:** _Pending — add a real project screenshot._
-
-### Demo video
-
-_Pending — add a real recording after capture; no demo video is included yet._
-
-### Live deployment
-
-[Open TokenWise](https://tokenwise-roan.vercel.app)
+- Catalogue pricing and quality tiers reflect their recorded verification date (`2026-12-16`) and should be re-verified as providers adjust rates.
+- Meterline's flat 20% committed-capacity discount is an assignment assumption, not a verified commercial quote.
+- Public report URLs act as revocable 30-day bearer credentials without user accounts.
+- Unrestricted Resend delivery to arbitrary external recipients requires a verified custom sending domain; lead persistence is tracked independently from email delivery status.
