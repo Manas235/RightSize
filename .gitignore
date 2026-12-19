@@ -22,6 +22,7 @@
 
 # misc
 .DS_Store
+desktop.ini
 *.pem
 
 # debug
@@ -32,7 +33,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!.env.example
 
 # vercel
 .vercel
@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# but keep the template
+!.env.example

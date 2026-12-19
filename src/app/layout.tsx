@@ -13,59 +13,24 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl =
-  process.env.PUBLIC_APP_URL?.trim() ||
-  process.env.APP_ORIGIN?.trim() ||
-  "https://tokenwise-roan.vercel.app";
+const appUrl = process.env.APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(appUrl),
   title: {
-    default: "Rightsize — Smarter models. Lower AI costs.",
+    default: "Rightsize: find the cheaper LLM that does the same job",
     template: "%s | Rightsize",
   },
   description:
-    "Analyze LLM workloads and identify evidence-based model, caching, batching, routing and capacity strategies to lower AI costs.",
-  applicationName: "Rightsize",
-  keywords: [
-    "LLM cost optimization",
-    "AI cost analysis",
-    "token pricing",
-    "model routing",
-    "prompt caching",
-  ],
-  authors: [{ name: "Rightsize" }],
-  creator: "Rightsize",
-  publisher: "Rightsize",
-  robots: {
-    index: true,
-    follow: true,
-  },
-  openGraph: {
-    type: "website",
-    title: "Rightsize — Smarter models. Lower AI costs.",
-    description:
-      "A transparent LLM cost analysis workspace for comparing models and optimization strategies.",
-    siteName: "Rightsize",
-  },
-  icons: {
-    icon: "/tokenwise-mark.svg",
-  },
+    "Describe your LLM workloads and see, model by model, what you'd pay on the cheapest option that still meets your quality bar, plus what routing, batching and caching add.",
+  openGraph: { type: "website", siteName: "Rightsize" },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

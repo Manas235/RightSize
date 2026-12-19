@@ -1,60 +1,68 @@
-## Model quality tiers
+# Model tiers
 
-Verified catalogue date: 2026-12-16.
+Rightsize only recommends a model if its quality tier for the task meets the user's bar:
 
-### Quality levels
+| User's bar | Minimum tier |
+| --- | --- |
+| Must stay frontier | frontier |
+| Good enough is fine | strong |
+| Cheapest that works | basic |
 
-- **Frontier:** Provider-documentation-supported or conservative engineering classification for the highest-quality option.
-- **Good enough:** Suitable for most routine work with less demanding quality requirements.
-- **Cheapest that works:** Lowest-cost eligible candidate in the catalogue for simple, repetitive or latency-sensitive tasks.
+Routed "easy" traffic can go to any model that is at least **basic** for the task. A model that is **unsuitable** is never used for that task.
 
-### Evidence policy
+## How a model gets a tier
 
-Quality labels are stored in `src/data/model-tiers.json`. Provider descriptions are cited as provider-documentation evidence. Labels not supported by provider positioning or public benchmark evidence are explicitly marked `engineering-judgment`.
+1. **One public benchmark for every model:** the [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models). It covers all seven providers in the catalogue, it is updated as models ship, and it combines several public evals (reasoning, knowledge, maths, coding, agentic tasks) into one number. Using a single source means two models are always compared on the same scale. Mixing leaderboards would let me pick whichever made a model look best.
+2. **Per-task thresholds on that index** (table below). Easy tasks saturate early: a mid-40s model tags tickets as well as a 65, so the bar for "frontier" classification is low. Code and agentic work keep separating models all the way up, so those bars are high and close together.
+3. **The engine reads the same numbers.** The table at the bottom is generated from `src/lib/catalog/tiers.ts`, and `tests/docs.test.ts` fails if this file and the code disagree.
 
-The six task keys are:
+## Where I used judgment
 
-1. Chat
-2. Classification and extraction
-3. Summarisation
-4. Code generation
-5. RAG and question answering
-6. Agentic and multi-step tasks
+- **The thresholds themselves.** No benchmark publishes "good enough for classification". I set them so that, for each task, the current flagships land in frontier, mid models (Sonnet, Gemini Hydrogen) land in strong or frontier, small paid models (Haiku, DeepSeek Flash) land in strong for chat, summarisation and RAG, and the smallest models land in basic. For code and agentic I made the bars strict on purpose (a mid model is only strong if it scores ≥ 50 / ≥ 54), because a bad code or agent step costs more than the tokens it saves.
+- **Unscored small models** (gpt-oss-20b on Groq, Ministral 3 3B, Qwen3.5 9B on Together) are listed on the leaderboard without an index score. I placed them as **basic** for chat, classification, summarisation and RAG, and **unsuitable** for code and agentic. They are only ever recommended under "cheapest that works" or as routing targets. This creates one visible inconsistency: unscored gpt-oss-20b ranks above gpt-oss-120b (scored 4) for chat. I left it because the alternative, guessing a score, would hide the judgment instead of showing it.
+- **Variants.** Where the leaderboard lists several reasoning-effort variants of one model, I used the best listed variant, because that is what a team would configure for quality-sensitive work. This flatters models whose best variant is expensive to run; the cost engine prices output tokens at the published rate but doesn't model extra reasoning tokens.
+- **Scores that looked odd.** A few index values are lower than the model's reputation suggests (for example gpt-oss-120b and Mistral Small 4 at 4, DeepSeek V4 Pro below DeepSeek Flash). I kept the published numbers rather than overriding them. The effect is conservative: those models are recommended less often, never more. **Spot-check these on the leaderboard before relying on them.**
+- **What the index can't see.** Latency, rate limits, data-residency rules and tool-calling reliability are not in the score. The results page lists these as trade-offs per option rather than folding them into the tier.
 
-This tier map is not a substitute for workload-specific evaluation. It defines default suitability only.
+## Tier table
 
-## Model-specific task evidence
+<!-- tier-table:begin (generated) -->
+Source: [Artificial Analysis Intelligence Index](https://artificialanalysis.ai/leaderboards/models), checked 2026-12-18.
 
-“Verified capability” means the source directly describes the task or lists a relevant benchmark. “Engineering judgment” means the tier is a catalogue assumption and is not represented as benchmark evidence.
+### Thresholds
 
-| Model | Tier evidence and direct sources |
-|---|---|
-| GPT-6.3 Astra | Engineering judgment for all six tasks. Highest-quality OpenAI entry: https://developers.openai.com/api/docs/models/gpt-6.3-astra |
-| GPT-6.2 Sol | Engineering judgment for all six tasks; mid-tier OpenAI family entry. https://developers.openai.com/api/docs/pricing |
-| GPT-6 Luna | Engineering judgment; provider describes it as the most efficient model for focused, high-volume tasks: https://developers.openai.com/api/docs/models/gpt-6-luna |
-| Claude Fable 5.2 | Verified provider capability for frontier reasoning and long-horizon agents: https://platform.claude.com/docs/en/models/fable-5-2/overview |
-| Claude Opus 5.5 | Verified agentic coding and knowledge work; model card: https://platform.claude.com/docs/en/models/opus-5-5/overview ; system card: https://www.anthropic.com/claude-opus-5-5-system-card |
-| Claude Sonnet 5.5 | Verified balance of speed and intelligence; chat, code, summarisation and agent suitability remain engineering judgments beyond provider positioning: https://platform.claude.com/docs/en/models/sonnet-5-5/overview |
-| Claude Haiku 5.5 | Verified classification, routing and extraction; fastest relative latency: https://platform.claude.com/docs/en/models/haiku-5-5/overview |
-| Gemini 4 Carbon | Verified strongest reasoning, software engineering, science and autonomous-agent positioning: https://aistudio.google.com/docs/models/gemini-4-carbon |
-| Gemini 4 Neon | Verified frontier-level software engineering and agentic-work positioning: https://aistudio.google.com/docs/models/gemini-4-neon |
-| Gemini 4 Hydrogen | Verified everyday coding and agentic-work positioning: https://aistudio.google.com/docs/models/gemini-4-hydrogen |
-| Gemini 3.5 Flash-Lite | Verified extraction, parsing, document summarisation and lightweight agentic tasks: https://aistudio.google.com/docs/models/gemini-3.5-flash-lite |
-| Mistral Large 4 | Verified agentic, coding and open-weight positioning; task tiers beyond stated uses are engineering judgment: https://docs.mistral.ai/models/mistral-large-4-0 |
-| Mistral Small 4 | Verified hybrid instruct/reasoning/coding model: https://docs.mistral.ai/models/mistral-small-4-0-26-03 |
-| Ministral 3 (3B) | Verified compact edge-AI model; task tiers are engineering judgments: https://docs.mistral.ai/models/ministral-3-3b-25-12 |
-| Magistral Medium | Engineering judgment for all six tasks; reasoning capability is listed by Mistral: https://docs.mistral.ai/models/magistral-medium |
-| DeepSeek V4.1 Flash | Verified official 1M-context, tool, vision and agentic model capabilities; task quality tiers are engineering judgments: https://api-docs.deepseek.com/quick_start/pricing |
-| DeepSeek V4 Pro | Engineering judgment for every task; the official API lists it as the pro tier alongside Flash: https://api-docs.deepseek.com/quick_start/pricing |
-| Groq GPT-OSS 120B | Verified benchmark-derived model card evidence: MMLU 90.0%, SWE-Bench Verified 62.4%, HealthBench 57.6%, MMMLU 81.3%; source: https://console.groq.com/docs/model/openai/gpt-oss-120b |
-| Groq GPT-OSS 20B | Verified benchmark-derived model card evidence: MMLU 85.3%, SWE-Bench Verified 60.7%, AIME 2025 98.7%, MMMLU 75.7%; source: https://console.groq.com/docs/model/openai/gpt-oss-20b |
-| Groq Qwen3.8 27B | Verified benchmark-derived preview model evidence: GPQA 89.2%, LiveCodeBench 90.3%, SWE-bench Pro 61.7%, Terminal-Bench 73.0%; source: https://console.groq.com/docs/model/qwen/qwen3.8-27b |
-| Together DeepSeek V4.1 Flash 1214 | Engineering judgment for all six tasks; hosted model and cache price come from Together AI: https://www.together.ai/models/deepseek-v4-1-flash-1214 |
-| Together Qwen4 Max | Engineering judgment for all six tasks: https://www.together.ai/models/qwen4-max |
-| Together Qwen3.5 9B | Engineering judgment for all six tasks: https://www.together.ai/models/qwen3-5-9b |
+| Task | Frontier ≥ | Strong ≥ | Basic ≥ |
+| --- | --- | --- | --- |
+| Chat / assistant | 55 | 35 | 10 |
+| Classification / extraction | 35 | 20 | 0 |
+| Summarisation | 50 | 25 | 5 |
+| Code generation | 57 | 50 | 37 |
+| RAG / Q&A | 52 | 30 | 10 |
+| Agentic / multi-step | 59 | 54 | 41 |
 
-## Evidence distinction
+### Resulting tiers
 
-- **Direct provider documentation or benchmark page:** capability and quality evidence are verified facts.
-- **Engineering judgment:** task suitability is not presented as a benchmark result.
-- A public provider model card or benchmark can support specific tasks; it does not justify extrapolating the result to every task without evidence.
+| Model | Provider | Index | Chat / assistant | Classification / extraction | Summarisation | Code generation | RAG / Q&A | Agentic / multi-step |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GPT-6.3 Astra | OpenAI | 64 | frontier | frontier | frontier | frontier | frontier | frontier |
+| GPT-6.2 Sol | OpenAI | 57 | frontier | frontier | frontier | frontier | frontier | strong |
+| GPT-6 Luna | OpenAI | 28 | basic | strong | strong | unsuitable | basic | unsuitable |
+| Claude Fable 5.2 | Anthropic | 65 | frontier | frontier | frontier | frontier | frontier | frontier |
+| Claude Opus 5.5 | Anthropic | 59 | frontier | frontier | frontier | frontier | frontier | frontier |
+| Claude Sonnet 5.5 | Anthropic | 55 | frontier | frontier | frontier | strong | frontier | strong |
+| Claude Haiku 5.5 | Anthropic | 37 | strong | frontier | strong | basic | strong | unsuitable |
+| Gemini 4 Carbon | Google Gemini | 60 | frontier | frontier | frontier | frontier | frontier | frontier |
+| Gemini 4 Neon | Google Gemini | 62 | frontier | frontier | frontier | frontier | frontier | frontier |
+| Gemini 4 Hydrogen | Google Gemini | 54 | strong | frontier | frontier | strong | frontier | strong |
+| Gemini 3.5 Flash-Lite | Google Gemini | 12 | basic | basic | basic | unsuitable | basic | unsuitable |
+| Mistral Large 4 | Mistral | 26 | basic | strong | strong | unsuitable | basic | unsuitable |
+| Mistral Small 4 | Mistral | 4 | unsuitable | basic | unsuitable | unsuitable | unsuitable | unsuitable |
+| Ministral 3 3B | Mistral | not scored | basic | basic | basic | unsuitable | basic | unsuitable |
+| DeepSeek V4 Pro | DeepSeek | 23 | basic | strong | basic | unsuitable | basic | unsuitable |
+| DeepSeek V4.1 Flash | DeepSeek | 41 | strong | frontier | strong | basic | strong | basic |
+| gpt-oss-120b (Groq) | Groq | 4 | unsuitable | basic | unsuitable | unsuitable | unsuitable | unsuitable |
+| gpt-oss-20b (Groq) | Groq | not scored | basic | basic | basic | unsuitable | basic | unsuitable |
+| Qwen4 Max (Together) | Together AI | 43 | strong | frontier | strong | basic | strong | basic |
+| DeepSeek V4.1 Flash (Together) | Together AI | 41 | strong | frontier | strong | basic | strong | basic |
+| Qwen3.5 9B (Together) | Together AI | not scored | basic | basic | basic | unsuitable | basic | unsuitable |
+<!-- tier-table:end -->

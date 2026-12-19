@@ -9,7 +9,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue>({ dark: false, toggle: () => {} });
 
-const THEME_KEY = "tokenwise:theme:v1";
+const THEME_KEY = "rightsize:theme:v1";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(false);

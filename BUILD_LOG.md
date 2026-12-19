@@ -156,7 +156,8 @@ model pricing catalogue and deterministic cost engine.
 - Upgraded `/analyze` into a two-column live workbench with quick-start presets, live baseline estimates, segmented quality toggles, coral range sliders, and a real-time sticky draft receipt powered by the deterministic engine.
 - Upgraded `/results` with a dark charcoal executive masthead, interactive Monthly / Annual / 3-Year horizon toggle, circular SVG savings gauge, retained-vs-reclaimed spend bar, strategy filter pills, ranked model comparison bars, and print-ready PDF styling.
 - Added zero-dependency CSS animations, count-up currency transitions, and scroll reveals respecting `prefers-reduced-motion`.
-- Fixed four bugs caught during review: missing `.primary-button` CSS class, fresh-clone `LayoutProps` TypeScript error, outdated fallback `metadataBase` domain, stale FAQ copy on Gemini intake, mobile chart X-axis overlap, and removed unused `CostAnalysisPreview.tsx`.
+- Migrated the application stack to the Rightsize backend architecture (Next.js 16.5.3 App Router, Anthropic plain-English intake with reserve-then-settle $5/day Upstash Redis budget, Neon Postgres report/lead store, Resend report emails, and graceful in-memory fallback when env vars are unset) paired with the Longhand editorial studio frontend.
+- Verified `npm ci`, `eslint`, `type-check`, all Vitest unit & docs-drift tests, and production `next build`.
 
 **Learned:**
 
