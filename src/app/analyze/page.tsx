@@ -14,6 +14,7 @@ import {
   calculateWorkloadTotals,
   clearStoredWorkloads,
   createExampleWorkloadLine,
+  createLineId,
   duplicateWorkloadLine,
   loadStoredWorkloads,
   removeWorkloadLine,
@@ -123,6 +124,40 @@ export default function AnalyzePage() {
     setStorageNotice("A clearly labelled example workload was added.");
   }
 
+  function handleLoadPreset(preset: "rag" | "batch") {
+    clearAnalysisFeedback();
+    const line: WorkloadLine =
+      preset === "rag"
+        ? {
+            id: createLineId(),
+            workloadName: "Example: flagship RAG assistant",
+            currentProvider: "OpenAI",
+            currentModel: "gpt-6.3-astra",
+            monthlyRequests: 150000,
+            averageInputTokens: 2400,
+            averageOutputTokens: 450,
+            taskType: "rag-question-answering",
+            qualityRequirement: "good-enough",
+            repeatedPromptPrefixPercentage: 65,
+            batchableRequestPercentage: 15,
+          }
+        : {
+            id: createLineId(),
+            workloadName: "Example: nightly batch summariser",
+            currentProvider: "OpenAI",
+            currentModel: "gpt-6.2-sol",
+            monthlyRequests: 80000,
+            averageInputTokens: 3200,
+            averageOutputTokens: 600,
+            taskType: "summarisation",
+            qualityRequirement: "cheapest-that-works",
+            repeatedPromptPrefixPercentage: 40,
+            batchableRequestPercentage: 85,
+          };
+    setLines((current) => [...current, line]);
+    setStorageNotice(`Added preset "${line.workloadName}" — adjust any value or run analysis.`);
+  }
+
   function handleAnalyze() {
     const result = validateWorkloadAgainstCatalogue(
       { workloadLines: lines },
@@ -154,11 +189,11 @@ export default function AnalyzePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col rs-paper">
+    <div className="flex min-h-screen flex-col rs-paper-grid">
       <Navbar />
 
       <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="flex flex-col gap-6 border-b border-[var(--rs-rule)] pb-8 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 border-b border-[var(--rs-rule)] pb-7 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rs-accent)]">
               LLM cost studio · Deterministic engine
@@ -190,6 +225,34 @@ export default function AnalyzePage() {
               Reset
             </button>
           </div>
+        </div>
+
+        {/* Quick-Start Scenario Chips */}
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+            Quick presets:
+          </span>
+          <button
+            type="button"
+            onClick={handleLoadExample}
+            className="cursor-pointer rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-card)] px-3 py-1.5 text-xs font-medium text-[var(--rs-text)] transition hover:border-[var(--rs-accent)] hover:text-[var(--rs-accent)]"
+          >
+            + Support triage (10k/mo)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleLoadPreset("rag")}
+            className="cursor-pointer rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-card)] px-3 py-1.5 text-xs font-medium text-[var(--rs-text)] transition hover:border-[var(--rs-accent)] hover:text-[var(--rs-accent)]"
+          >
+            + Flagship RAG (150k/mo · high spend)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleLoadPreset("batch")}
+            className="cursor-pointer rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-card)] px-3 py-1.5 text-xs font-medium text-[var(--rs-text)] transition hover:border-[var(--rs-accent)] hover:text-[var(--rs-accent)]"
+          >
+            + Nightly batch summariser (80k/mo)
+          </button>
         </div>
 
         {storageNotice && (

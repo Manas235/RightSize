@@ -73,6 +73,22 @@ body {
   background: var(--rs-paper);
 }
 
+.rs-paper-grid {
+  background-color: var(--rs-paper);
+  background-image: radial-gradient(color-mix(in srgb, var(--rs-line) 12%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.rs-card-lift {
+  transition: transform 0.25s var(--rs-ease), box-shadow 0.25s var(--rs-ease), border-color 0.25s;
+}
+
+.rs-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--rs-shadow);
+  border-color: color-mix(in srgb, var(--rs-accent) 40%, var(--rs-rule));
+}
+
 .rs-surface {
   background: var(--rs-white);
 }
@@ -366,6 +382,125 @@ body {
 .rs-input[aria-invalid="true"],
 .form-control[aria-invalid="true"] {
   border-color: #dc2626;
+}
+
+/* Tactile Coral Range Slider */
+.rs-range {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rs-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--rs-accent) var(--rs-fill, 50%), var(--rs-rule) var(--rs-fill, 50%));
+}
+
+.rs-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7.5px;
+  border-radius: 50%;
+  background: var(--rs-white);
+  border: 2px solid var(--rs-line);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s var(--rs-ease);
+}
+
+.rs-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.rs-range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rs-rule);
+}
+
+.rs-range::-moz-range-progress {
+  height: 3px;
+  background: var(--rs-accent);
+}
+
+.rs-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--rs-white);
+  border: 2px solid var(--rs-line);
+}
+
+/* Editorial Segmented Pill Control */
+.rs-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  border: 1.5px solid var(--rs-rule);
+  border-radius: 6px;
+  padding: 3px;
+  background: var(--rs-paper);
+}
+
+.rs-seg button {
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--rs-muted);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.rs-seg button[aria-pressed="true"] {
+  background: var(--rs-text);
+  color: var(--rs-white);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Ink Stamp & Dotted Receipt Leader */
+.rs-stamp {
+  display: inline-block;
+  border: 1.5px solid #0f766e;
+  color: #0f766e;
+  padding: 2px 7px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  border-radius: 2px;
+}
+
+.rs-leader {
+  flex: 1;
+  border-bottom: 1px dotted rgba(28, 28, 30, 0.28);
+  margin: 0 6px 3px;
+  min-width: 14px;
+}
+
+@media print {
+  .rs-nav,
+  footer,
+  .print-hide {
+    display: none !important;
+  }
+  body,
+  .rs-paper,
+  .rs-paper-grid {
+    background: #ffffff !important;
+    color: #1c1c1e !important;
+  }
+  .rs-receipt {
+    transform: none !important;
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+  }
 }
 
 /* Signature Torn-Edge Paper Audit Receipt */

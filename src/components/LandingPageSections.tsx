@@ -166,7 +166,7 @@ export function HowItWorks() {
           {steps.map((step) => (
             <article
               key={step.title}
-              className="rs-card flex flex-col justify-between p-6 sm:p-7"
+              className="rs-card rs-card-lift flex flex-col justify-between p-6 sm:p-7"
             >
               <div>
                 <div className="mb-4 flex items-center justify-between">
@@ -217,7 +217,7 @@ export function Strategies() {
           {strategies.map((strategy) => {
             const Icon = strategy.icon;
             return (
-              <article key={strategy.title} className="rs-card p-6 sm:p-7">
+              <article key={strategy.title} className="rs-card rs-card-lift p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-accent)]">
                     <Icon aria-hidden="true" size={18} />

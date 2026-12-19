@@ -17,8 +17,8 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main id="main-content" className="flex-1">
-        {/* Hero — Warm drafting paper, serif headline with drawn coral +, and studio drafting arm stage */}
-        <section className="rs-paper relative overflow-hidden border-b border-[var(--rs-rule)]">
+        {/* Hero — Warm drafting paper grid, serif headline with drawn coral +, and studio drafting arm stage */}
+        <section className="rs-paper-grid relative overflow-hidden border-b border-[var(--rs-rule)]">
           <HeroBgArt />
           <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10 lg:px-8 lg:pt-24 lg:pb-32">
             <div className="max-w-[540px]">

@@ -64,16 +64,32 @@ export function WorkloadCard({
       ? `This exceeds the model's verified maximum output of ${selectedModel.maximumOutputTokens.toLocaleString()} tokens.`
       : null;
 
+  const estimatedBaselineMonthly =
+    selectedModel &&
+    Number.isFinite(line.monthlyRequests) &&
+    Number.isFinite(line.averageInputTokens) &&
+    Number.isFinite(line.averageOutputTokens)
+      ? ((line.monthlyRequests * line.averageInputTokens) / 1_000_000) *
+          selectedModel.pricing.inputPerMillion +
+        ((line.monthlyRequests * line.averageOutputTokens) / 1_000_000) *
+          selectedModel.pricing.outputPerMillion
+      : null;
+
   return (
     <article className="rs-card rs-shadow overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[var(--rs-rule)] bg-[var(--rs-paper)]/65 px-5 py-3.5 sm:px-6">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rs-rule)] bg-[var(--rs-paper)]/65 px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-center gap-3">
           <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[var(--rs-accent)] font-mono text-xs font-bold text-white">
             0{index + 1}
           </span>
           <h2 className="rs-serif text-xl font-normal text-[var(--rs-text)]">
             {line.workloadName.trim() || `Workload ${index + 1}`}
           </h2>
+          {estimatedBaselineMonthly !== null && estimatedBaselineMonthly > 0 && (
+            <span className="rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-card)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--rs-text)]">
+              ~${estimatedBaselineMonthly.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo baseline
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -233,6 +249,24 @@ export function WorkloadCard({
         </Field>
 
         <Field id={fieldId("quality")} label="Quality requirement" required error={errors.qualityRequirement}>
+          <div className="rs-seg" role="group" aria-label="Quality requirement">
+            {(
+              [
+                ["frontier", "Frontier"],
+                ["good-enough", "Good enough"],
+                ["cheapest-that-works", "Cheapest"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={line.qualityRequirement === value}
+                onClick={() => updateField("qualityRequirement", value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <select
             id={fieldId("quality")}
             value={line.qualityRequirement}
@@ -240,7 +274,9 @@ export function WorkloadCard({
             onChange={(event) =>
               updateField("qualityRequirement", event.target.value as WorkloadLine["qualityRequirement"])
             }
-            className="form-control"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
           >
             <option value="frontier">Must stay frontier</option>
             <option value="good-enough">Good enough is fine</option>
@@ -255,23 +291,38 @@ export function WorkloadCard({
           helper="A workload estimate from 0–100%; not assumed to equal cache hit rate."
           error={errors.repeatedPromptPrefixPercentage}
         >
-          <div className="relative">
+          <div className="flex items-center gap-3">
             <input
-              id={fieldId("repeated-prefix")}
-              type="number"
+              type="range"
               min={0}
               max={100}
               step={1}
-              value={line.repeatedPromptPrefixPercentage}
-              aria-invalid={Boolean(errors.repeatedPromptPrefixPercentage)}
+              aria-label="Repeated prompt prefix percentage slider"
+              value={Math.min(100, Math.max(0, line.repeatedPromptPrefixPercentage || 0))}
+              style={{ "--rs-fill": `${Math.min(100, Math.max(0, line.repeatedPromptPrefixPercentage || 0))}%` } as React.CSSProperties}
               onChange={(event) =>
                 updateField("repeatedPromptPrefixPercentage", Number(event.target.value))
               }
-              className="form-control pr-10"
+              className="rs-range flex-1"
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-sm text-[var(--rs-muted)]">
-              %
-            </span>
+            <div className="relative w-24 shrink-0">
+              <input
+                id={fieldId("repeated-prefix")}
+                type="number"
+                min={0}
+                max={100}
+                step={1}
+                value={line.repeatedPromptPrefixPercentage}
+                aria-invalid={Boolean(errors.repeatedPromptPrefixPercentage)}
+                onChange={(event) =>
+                  updateField("repeatedPromptPrefixPercentage", Number(event.target.value))
+                }
+                className="form-control pr-8 text-right font-mono"
+              />
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--rs-muted)]">
+                %
+              </span>
+            </div>
           </div>
         </Field>
 
@@ -282,23 +333,38 @@ export function WorkloadCard({
           helper="Requests that may tolerate asynchronous batch processing, 0–100%."
           error={errors.batchableRequestPercentage}
         >
-          <div className="relative">
+          <div className="flex items-center gap-3">
             <input
-              id={fieldId("batchable-requests")}
-              type="number"
+              type="range"
               min={0}
               max={100}
               step={1}
-              value={line.batchableRequestPercentage}
-              aria-invalid={Boolean(errors.batchableRequestPercentage)}
+              aria-label="Batchable requests percentage slider"
+              value={Math.min(100, Math.max(0, line.batchableRequestPercentage || 0))}
+              style={{ "--rs-fill": `${Math.min(100, Math.max(0, line.batchableRequestPercentage || 0))}%` } as React.CSSProperties}
               onChange={(event) =>
                 updateField("batchableRequestPercentage", Number(event.target.value))
               }
-              className="form-control pr-10"
+              className="rs-range flex-1"
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-sm text-[var(--rs-muted)]">
-              %
-            </span>
+            <div className="relative w-24 shrink-0">
+              <input
+                id={fieldId("batchable-requests")}
+                type="number"
+                min={0}
+                max={100}
+                step={1}
+                value={line.batchableRequestPercentage}
+                aria-invalid={Boolean(errors.batchableRequestPercentage)}
+                onChange={(event) =>
+                  updateField("batchableRequestPercentage", Number(event.target.value))
+                }
+                className="form-control pr-8 text-right font-mono"
+              />
+              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--rs-muted)]">
+                %
+              </span>
+            </div>
           </div>
         </Field>
       </div>

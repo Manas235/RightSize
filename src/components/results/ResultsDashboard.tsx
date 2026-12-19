@@ -1,12 +1,19 @@
 "use client";
 
 import {
+  Archive,
   ArrowLeft,
+  Boxes,
   Check,
+  ChevronDown,
+  CircleDollarSign,
   ClipboardCopy,
   ExternalLink,
+  Gauge,
+  Printer,
   RefreshCw,
   RotateCcw,
+  Route,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -62,6 +69,14 @@ const strategyLabels: Record<CostBreakdown["strategy"], string> = {
   "prompt-caching": "Prompt caching",
   "batch-processing": "Batch processing",
   "committed-capacity": "Meterline discount assumption",
+};
+
+const strategyIcons: Record<CostBreakdown["strategy"], typeof Gauge> = {
+  "model-replacement": Gauge,
+  "intelligent-routing": Route,
+  "prompt-caching": Archive,
+  "batch-processing": Boxes,
+  "committed-capacity": CircleDollarSign,
 };
 
 const planLabels: Record<WorkloadCostBreakdown["selectedPlan"], string> = {
@@ -424,7 +439,7 @@ export function ResultsDashboard() {
               local pricing catalogue. They are not guaranteed savings.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="print-hide flex flex-wrap gap-2">
             <button type="button" onClick={handleEditWorkloads} className="secondary-button">
               <ArrowLeft aria-hidden="true" size={14} />
               Edit workloads
@@ -441,6 +456,10 @@ export function ResultsDashboard() {
             <button type="button" onClick={handleCopySummary} className="secondary-button">
               <ClipboardCopy aria-hidden="true" size={14} />
               Copy summary
+            </button>
+            <button type="button" onClick={() => window.print()} className="secondary-button">
+              <Printer aria-hidden="true" size={14} />
+              Print / PDF
             </button>
             <button
               type="button"
@@ -548,74 +567,119 @@ export function ResultsDashboard() {
           </section>
         )}
 
-        {/* Headline Metrics + Torn-Edge Longhand Paper Audit Receipt */}
+        {/* Headline Metrics + Visual Spend Meter + Torn-Edge Longhand Paper Audit Receipt */}
         <section
           className="mt-8 grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-start"
           aria-label="Headline financial metrics"
         >
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2">
-            <MetricCard
-              label="Current monthly cost"
-              value={formatCurrency(result.currentMonthlyCost)}
-            />
-            <MetricCard
-              label="Optimized monthly cost"
-              value={formatCurrency(result.optimizedMonthlyCost)}
-            />
-            <MetricCard
-              label="Estimated monthly savings"
-              value={formatCurrency(result.monthlySavings)}
-              accent
-            />
-            <MetricCard
-              label="Annual savings projection"
-              value={formatCurrency(result.annualSavings)}
-              accent
-              note="Projection, not a guarantee"
-            />
-            <div className="col-span-2">
+          <div className="space-y-4">
+            {/* Visual Spend Reduction Meter */}
+            <div className="rs-card p-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+                  Monthly spend reduction meter
+                </p>
+                <span className="rounded-sm bg-[var(--rs-accent)]/12 px-2 py-0.5 font-mono text-xs font-bold text-[var(--rs-accent)]">
+                  -{formatPercentage(result.savingsPercentage)} estimated
+                </span>
+              </div>
+              <div className="mt-4 space-y-2.5">
+                <div>
+                  <div className="mb-1 flex items-center justify-between font-mono text-xs">
+                    <span className="text-[var(--rs-muted)]">Current baseline</span>
+                    <span className="font-semibold text-[var(--rs-text)]">
+                      {formatCurrency(result.currentMonthlyCost)}/mo
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-sm bg-[var(--rs-paper)]">
+                    <div className="h-full w-full rounded-sm bg-[var(--rs-muted)]/45" />
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 flex items-center justify-between font-mono text-xs">
+                    <span className="font-semibold text-[var(--rs-accent)]">Optimized plan</span>
+                    <span className="font-semibold text-[var(--rs-accent)]">
+                      {formatCurrency(result.optimizedMonthlyCost)}/mo
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full overflow-hidden rounded-sm bg-[var(--rs-paper)]">
+                    <div
+                      className="h-full rounded-sm bg-[var(--rs-accent)] transition-all duration-500"
+                      style={{
+                        width: `${
+                          result.currentMonthlyCost > 0
+                            ? Math.max(
+                                4,
+                                Math.min(
+                                  100,
+                                  (result.optimizedMonthlyCost / result.currentMonthlyCost) * 100,
+                                ),
+                              )
+                            : 100
+                        }%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2">
               <MetricCard
-                label="Savings percentage"
-                value={formatPercentage(result.savingsPercentage)}
+                label="Current monthly cost"
+                value={formatCurrency(result.currentMonthlyCost)}
+              />
+              <MetricCard
+                label="Optimized monthly cost"
+                value={formatCurrency(result.optimizedMonthlyCost)}
+              />
+              <MetricCard
+                label="Estimated monthly savings"
+                value={formatCurrency(result.monthlySavings)}
                 accent
-                note={`${result.workloadBreakdown.length} workload${result.workloadBreakdown.length === 1 ? "" : "s"} evaluated · catalogue verified ${result.catalogueVerifiedOn}`}
+              />
+              <MetricCard
+                label="Annual savings projection"
+                value={formatCurrency(result.annualSavings)}
+                accent
+                note="Projection, not a guarantee"
               />
             </div>
           </div>
 
           <aside className="rs-receipt" aria-label="Audit receipt summary">
             <MarginScrawl pct={result.savingsPercentage} />
-            <div className="flex items-center justify-between border-b border-dashed border-black/20 pb-3">
+            <div className="flex items-start justify-between gap-2 border-b border-dashed border-black/20 pb-3">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#1f2b5c]">
                   RIGHTSIZE AUDIT RECEIPT
                 </p>
                 <p className="mt-0.5 font-mono text-[11px] text-[#5b5954]">
-                  Verified catalogue · {result.catalogueVerifiedOn}
+                  {result.workloadBreakdown.length} workload
+                  {result.workloadBreakdown.length === 1 ? "" : "s"} · {result.catalogueVerifiedOn}
                 </p>
               </div>
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ef5a3c]" aria-hidden="true" />
+              <span className="rs-stamp shrink-0">Deterministic</span>
             </div>
 
             <dl className="mt-4 space-y-2.5 font-mono text-xs">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[#5b5954]">CURRENT MONTHLY</dt>
-                <dd className="font-semibold text-[#1c1c1e]">
+              <div className="flex items-baseline">
+                <dt className="shrink-0 text-[#5b5954]">CURRENT MONTHLY</dt>
+                <span className="rs-leader" aria-hidden="true" />
+                <dd className="shrink-0 font-semibold text-[#1c1c1e]">
                   {formatCurrency(result.currentMonthlyCost)}
                 </dd>
               </div>
               {result.strategyBreakdown
                 .filter((item) => item.applied || item.monthlySavings !== 0)
                 .map((item) => (
-                  <div
-                    key={item.strategy}
-                    className="flex items-baseline justify-between gap-4"
-                  >
-                    <dt className="truncate text-[#5b5954]">
+                  <div key={item.strategy} className="flex items-baseline">
+                    <dt className="max-w-[60%] truncate text-[#5b5954]">
                       {strategyLabels[item.strategy].toUpperCase()}
                     </dt>
+                    <span className="rs-leader" aria-hidden="true" />
                     <dd
-                      className={`font-semibold ${
+                      className={`shrink-0 font-semibold ${
                         item.monthlySavings >= 0 ? "text-[#ef5a3c]" : "text-[#b45309]"
                       }`}
                     >
@@ -631,12 +695,39 @@ export function ResultsDashboard() {
                 <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#5b5954]">
                   EST. OPTIMIZED / MO
                 </p>
-                <p className="font-mono text-[11px] text-[#0f766e]">
+                <p className="font-mono text-[11px] font-semibold text-[#0f766e]">
                   Saves {formatCurrency(result.annualSavings)}/yr
                 </p>
               </div>
               <p className="rs-serif text-3xl font-normal text-[#2340b0]">
                 {formatCurrency(result.optimizedMonthlyCost)}
+              </p>
+            </div>
+
+            {/* Minimal Studio Receipt Barcode Footer */}
+            <div className="mt-5 border-t border-dashed border-black/15 pt-3">
+              <svg
+                viewBox="0 0 260 20"
+                className="h-4 w-full opacity-55"
+                aria-hidden="true"
+              >
+                {[
+                  2, 7, 11, 16, 19, 25, 30, 33, 39, 44, 49, 52, 58, 63, 68, 74, 78, 83, 88, 92, 99,
+                  104, 108, 114, 120, 124, 130, 136, 140, 146, 152, 156, 162, 168, 174, 178, 184,
+                  190, 196, 200, 206, 212, 216, 222, 228, 234, 240, 246, 252,
+                ].map((x, idx) => (
+                  <rect
+                    key={x}
+                    x={x}
+                    y={0}
+                    width={idx % 3 === 0 ? 2.6 : idx % 2 === 0 ? 1.5 : 1}
+                    height={20}
+                    fill="#1c1c1e"
+                  />
+                ))}
+              </svg>
+              <p className="mt-1 text-center font-mono text-[9.5px] uppercase tracking-[0.22em] text-[#5b5954]">
+                NO DOUBLE-COUNTING · SOURCE-BACKED RATES
               </p>
             </div>
           </aside>
@@ -827,7 +918,7 @@ export function ResultsDashboard() {
 
 function PageFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col rs-paper">
+    <div className="flex min-h-screen flex-col rs-paper-grid">
       <Navbar />
       {children}
       <Footer />
@@ -898,12 +989,20 @@ function StrategyCard({
 }) {
   const percentage = getContributionPercentage(strategy.monthlySavings, totalSavings);
   const relatedWarnings = getRelatedWarnings(strategy.strategy, warnings);
+  const Icon = strategyIcons[strategy.strategy];
+  const barWidth =
+    percentage === null ? 0 : Math.min(100, Math.max(0, Math.abs(percentage)));
   return (
-    <article className="rs-card p-5">
+    <article className="rs-card rs-card-lift p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="rs-serif text-lg font-normal text-[var(--rs-text)]">
-          {strategyLabels[strategy.strategy]}
-        </h3>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-accent)]">
+            <Icon aria-hidden="true" size={16} />
+          </span>
+          <h3 className="rs-serif text-lg font-normal text-[var(--rs-text)]">
+            {strategyLabels[strategy.strategy]}
+          </h3>
+        </div>
         <span
           className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
             strategy.applied
@@ -924,12 +1023,20 @@ function StrategyCard({
           / month contribution
         </span>
       </p>
-      <p className="mt-1 text-xs text-[var(--rs-muted)]">
+      <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-sm bg-[var(--rs-paper)]">
+        <div
+          className={`h-full rounded-sm ${
+            strategy.monthlySavings < 0 ? "bg-[#d97706]" : "bg-[var(--rs-second)]"
+          }`}
+          style={{ width: `${barWidth}%` }}
+        />
+      </div>
+      <p className="mt-2 text-xs text-[var(--rs-muted)]">
         {percentage === null
           ? "Contribution percentage unavailable when total savings are zero."
           : `${formatPercentage(percentage)} of total savings; signed contributions are not clamped.`}
       </p>
-      <p className="mt-4 text-sm leading-6 text-[var(--rs-text)]/85">{strategy.explanation}</p>
+      <p className="mt-3.5 text-sm leading-6 text-[var(--rs-text)]/85">{strategy.explanation}</p>
       {relatedWarnings.map((warning) => (
         <p
           key={warning}
@@ -977,8 +1084,8 @@ function WorkloadDetail({
       open={expanded}
       onToggle={(event) => onToggle(event.currentTarget.open)}
     >
-      <summary className="cursor-pointer list-none p-5 transition-colors hover:bg-[var(--rs-soft)] sm:p-6">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.65fr))] lg:items-center">
+      <summary className="group cursor-pointer list-none p-5 transition-colors hover:bg-[var(--rs-soft)] sm:p-6 [&::-webkit-details-marker]:hidden">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.6fr))_auto] lg:items-center">
           <div className="min-w-0">
             <h3 className="rs-serif break-words text-xl font-normal text-[var(--rs-text)]">
               {workload.workloadName}
@@ -998,8 +1105,15 @@ function WorkloadDetail({
             value={formatCurrency(workload.monthlySavings)}
             accent
           />
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--rs-muted)]">
+            {expanded ? "Hide" : "Inspect"}
+            <ChevronDown
+              aria-hidden="true"
+              size={16}
+              className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            />
+          </span>
         </div>
-        <span className="sr-only">{expanded ? "Collapse" : "Expand"} workload details</span>
       </summary>
       <div className="border-t border-[var(--rs-rule)] px-5 py-5 sm:px-6 sm:py-6">
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
