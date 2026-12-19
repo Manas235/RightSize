@@ -18,10 +18,10 @@ export function SiteHeader() {
       </a>
 
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-baseline gap-2">
+        <Link href="/" className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
           <span className="rs-serif text-[26px] italic tracking-tight text-[var(--rs-text)]">rightsize</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-accent)]" aria-hidden="true" />
-          <span className="hidden text-xs text-[var(--rs-muted)] sm:inline">by Meterline</span>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--rs-accent)]" aria-hidden="true" />
+          <span className="hidden whitespace-nowrap text-xs text-[var(--rs-muted)] lg:inline">by Meterline</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-2 whitespace-nowrap md:flex">

@@ -4,10 +4,9 @@ Rightsize is a free LLM cost calculator for engineers and founders whose API bil
 
 **Live:** [https://tokenwise-roan.vercel.app](https://tokenwise-roan.vercel.app) · **Repo:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize) · **Demo video:** _add the link here_
 
-<!-- Replace with real screenshots from the deployed app (docs/screenshots/). -->
-| Intake and review | Results | Shared report and link preview |
-| --- | --- | --- |
-| ![Plain-English intake with AI guesses marked](docs/screenshots/intake.png) | ![Results with lever chart and per-line plan](docs/screenshots/results.png) | ![Public report page](docs/screenshots/report.png) |
+| Landing hero | Plain-English intake | Torn-edge audit receipt | Per-line plan & top-3 models |
+| --- | --- | --- | --- |
+| ![Rightsize studio landing hero](docs/screenshots/hero.png) | ![Plain-English intake with AI guesses marked](docs/screenshots/intake.png) | ![Results with lever waterfall and torn-edge audit receipt](docs/screenshots/results.png) | ![Per-line workload breakdown and top-3 comparison](docs/screenshots/report.png) |
 
 ## What it does
 

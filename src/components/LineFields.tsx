@@ -179,14 +179,14 @@ export function LineFields({ idPrefix, values, onChange, inferred, errors = {} }
             </span>
           )}
         </div>
-        <div className="rs-seg w-full justify-between" role="group" aria-labelledby={`${id("quality")}-label`}>
+        <div className="rs-seg w-full" role="group" aria-labelledby={`${id("quality")}-label`}>
           {QUALITY_REQUIREMENTS.map((q) => (
             <button
               key={q}
               type="button"
               aria-pressed={values.quality === q}
               onClick={() => onChange({ quality: q as QualityRequirement })}
-              className="flex-1 text-center"
+              className="text-center"
             >
               {QUALITY_LABELS[q]}
             </button>
