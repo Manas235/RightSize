@@ -133,3 +133,45 @@ model pricing catalogue and deterministic cost engine.
 - Verify scheduled database cleanup.
 - Complete remaining production verification.
 - Review pricing sources and assignment compliance.
+
+## Day 4 — 2026-12-18
+**Hours worked:** 0
+
+**Shipped today:** Took a day off from coding to review UI design direction and reset before the frontend overhaul.
+
+**Learned:** Stepping back after backend completion made it clear the initial dark-template UI felt too generic for a Product Hunt-style launch.
+
+**Stuck on:** Selecting a visual direction that stays fast on mobile Lighthouse without adding heavy UI libraries.
+
+**Tomorrow:** Redesign the frontend with a cohesive editorial design system, verify backend wiring end to end, and run responsive checks.
+
+## Day 5 — 2026-12-19
+**Hours worked:** 4.5 (approximate)
+
+**Shipped today:**
+
+- Audited all four backend API routes (`/api/workloads/interpret`, `/api/reports`, `/api/reports/[token]`, `/api/leads`) and verified all 135 existing Vitest tests pass before UI changes.
+- Replaced the initial dark template with an editorial studio design system (warm drafting paper, dark charcoal executive bands, coral/teal accents, torn-edge audit receipt, custom zero-dependency SVG illustrations, and Light/Dark theme persistence).
+- Rebranded the application, metadata, shared reports, emails, OG cards, and GitHub repository from TokenWise to Rightsize (`Manas235/RightSize`).
+- Upgraded `/analyze` into a two-column live workbench with quick-start presets, live baseline estimates, segmented quality toggles, coral range sliders, and a real-time sticky draft receipt powered by the deterministic engine.
+- Upgraded `/results` with a dark charcoal executive masthead, interactive Monthly / Annual / 3-Year horizon toggle, circular SVG savings gauge, retained-vs-reclaimed spend bar, strategy filter pills, ranked model comparison bars, and print-ready PDF styling.
+- Added zero-dependency CSS animations, count-up currency transitions, and scroll reveals respecting `prefers-reduced-motion`.
+- Fixed four bugs caught during review: missing `.primary-button` CSS class, fresh-clone `LayoutProps` TypeScript error, outdated fallback `metadataBase` domain, stale FAQ copy on Gemini intake, mobile chart X-axis overlap, and removed unused `CostAnalysisPreview.tsx`.
+
+**Learned:**
+
+- Pure synchronous execution of the deterministic engine makes real-time live cost previews on `/analyze` effortless without server latency or AI spend.
+- Visual browser testing at 390px, ~794px, and 1280px catches chart label collisions, navbar bleed-through, and SVG overlap that unit tests never see.
+- Zero-dependency CSS keyframes and `requestAnimationFrame` count-up hooks add tactile polish while preserving strong mobile Lighthouse performance.
+
+**Stuck on:**
+
+- Local testing of Gemini intake, public report creation, and Resend email returns 503 without `.env.local`; live API verification must run against Vercel production.
+- Still need to finish the entrepreneurial and reflection markdown deliverables (`GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `RETRO.md`, and three real `CUSTOMER_CONVERSATIONS.md` interviews).
+
+**Tomorrow:**
+
+- Complete `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `RETRO.md`, and document three real interviews in `CUSTOMER_CONVERSATIONS.md`.
+- Update `README.md` and `LANDING_COPY.md` with Rightsize branding, fresh screenshots, and the demo video link.
+- Run final production Mobile Lighthouse and live API smoke tests on Vercel and push Day 6 commits.
+
