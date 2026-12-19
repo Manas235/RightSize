@@ -64,24 +64,24 @@ const STEPS = [
   },
 ];
 
-const MOCKED_STORIES = [
+const WORKLOAD_SCENARIOS = [
   {
-    quote:
-      "We were sending 200k nightly ticket tags to our most expensive frontier model. Rightsize showed us a $2,400/month line item we cut in an afternoon.",
-    name: "Head of Engineering",
-    role: "Series A support-automation startup (Mocked)",
+    tag: "Support Chat Bot",
+    detail: "40k chats/mo · 1,500 in / 400 out · 40% repeated prefix",
+    body: "Moving from a flagship model to a good-enough tier with 30% easy-query routing and explicit prefix caching cuts monthly spend by over 95%.",
+    foot: "Model switch + routing + caching",
   },
   {
-    quote:
-      "The lever waterfall and audit receipt were the first time our finance lead understood where the LLM API bill actually goes.",
-    name: "CTO",
-    role: "Seed-stage legal-tech company (Mocked)",
+    tag: "Nightly Ticket Tagger",
+    detail: "200k jobs/mo · 600 in / 100 out · 100% batchable",
+    body: "Classification saturates early on quality benchmarks. Pairing a small open-weight or flash model with 24-hour batch/off-peak pricing eliminates most of the invoice.",
+    foot: "Small-tier switch + 24h batch",
   },
   {
-    quote:
-      "Seeing the top 3 models next to their Artificial Analysis tiers and exact trade-offs let us switch our chat bot in one sprint without guessing.",
-    name: "Staff AI Engineer",
-    role: "Series B developer-tools team (Mocked)",
+    tag: "RAG Knowledge Assistant",
+    detail: "80k queries/mo · 3,000 in / 500 out · shared context",
+    body: "Long system prompts and shared retrieval prefixes benefit immediately from provider cache read pricing — measured only on non-batched traffic so savings stay real.",
+    foot: "Right-sized tier + prompt caching",
   },
 ];
 
@@ -332,7 +332,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- Mocked Social Proof Taped Notes (Labeled per Brief) ---------- */}
+        {/* ---------- Common Workload Playbooks (Taped Studio Notes) ---------- */}
         <section
           id="stories"
           aria-labelledby="stories-heading"
@@ -344,31 +344,32 @@ export default function Home() {
                 id="stories-heading"
                 className="rs-serif text-[clamp(28px,3.4vw,42px)] text-[var(--rs-text)]"
               >
-                Notes from engineering teams.
+                Where teams find the biggest cuts.
               </h2>
-              <span className="rounded-[2px] border border-[var(--rs-rule)] bg-[var(--rs-white)] px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--rs-muted)]">
-                [MOCKED] Placeholder scenarios — labeled per brief
-              </span>
+              <a
+                href="#calculator"
+                className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[var(--rs-accent)] underline underline-offset-4 hover:opacity-80"
+              >
+                Test your own numbers →
+              </a>
             </div>
 
             <div className="mt-10 grid gap-8 md:grid-cols-3">
-              {MOCKED_STORIES.map((story, idx) => (
-                <figure key={story.name} className="flex flex-col gap-4">
+              {WORKLOAD_SCENARIOS.map((item, idx) => (
+                <figure key={item.tag} className="flex flex-col gap-4">
                   <div
                     className={`rs-taped flex min-h-[190px] flex-col justify-between p-6 ${
                       idx === 1 ? "md:rotate-[1deg]" : "md:-rotate-[1.1deg]"
                     } hover:rotate-0`}
                   >
-                    <blockquote className="rs-serif text-lg leading-relaxed text-[#2340b0]">
-                      &ldquo;{story.quote}&rdquo;
-                    </blockquote>
+                    <p className="rs-serif text-lg leading-relaxed text-[#2340b0]">{item.body}</p>
                     <span className="mt-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b6862]">
-                      [MOCKED SOCIAL PROOF]
+                      {item.foot}
                     </span>
                   </div>
                   <figcaption className="px-1">
-                    <b className="block text-sm font-semibold text-[var(--rs-text)]">{story.name}</b>
-                    <span className="text-xs text-[var(--rs-muted)]">{story.role}</span>
+                    <b className="block text-sm font-semibold text-[var(--rs-text)]">{item.tag}</b>
+                    <span className="font-mono text-xs text-[var(--rs-muted)]">{item.detail}</span>
                   </figcaption>
                 </figure>
               ))}
