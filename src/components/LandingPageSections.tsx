@@ -1,20 +1,17 @@
 import {
+  Archive,
   ArrowRight,
   BadgeCheck,
   Boxes,
-  Archive,
   ChevronDown,
   CircleDollarSign,
   Gauge,
-  GitBranch,
   Layers3,
   Route,
-  ScanSearch,
   ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { FannedReportCards, StepLineArt } from "@/components/StudioArt";
 
 const providers = ["OpenAI", "Anthropic", "Google Gemini", "Mistral AI", "DeepSeek", "Groq"];
 
@@ -22,20 +19,20 @@ const strategies = [
   {
     number: "01",
     icon: Gauge,
-    title: "Model selection and downgrade",
-    text: "Compare eligible models by task quality and price. Replace overqualified models only when the benchmark and engineering criteria support it.",
+    title: "Model selection & downgrade",
+    text: "Compare eligible models by task quality and price. Replace overqualified models only when benchmark and quality criteria support it.",
   },
   {
     number: "02",
     icon: Archive,
     title: "Prompt caching",
-    text: "Estimate savings from repeated prompt prefixes using each provider’s actual cache pricing, eligibility and support.",
+    text: "Estimate savings from repeated prompt prefixes using each provider’s actual cache pricing, minimum thresholds, and support.",
   },
   {
     number: "03",
     icon: Boxes,
     title: "Batch processing",
-    text: "Apply batch discounts only to eligible traffic and only when the provider exposes real batch input and output pricing.",
+    text: "Apply batch discounts only to eligible async traffic and only when the provider exposes real batch input and output pricing.",
   },
   {
     number: "04",
@@ -47,45 +44,77 @@ const strategies = [
     number: "05",
     icon: CircleDollarSign,
     title: "Meterline committed capacity",
-    text: "Explore an assignment-assumed 20% flat discount on applicable spend. This is not presented as a verified commercial offer.",
+    text: "Explore an assignment-assumed 20% flat discount on applicable spend. Clearly labeled as an assumption, not a verified commercial quote.",
   },
 ];
 
 const faqs = [
   {
     question: "Does TokenWise use AI to calculate costs?",
-    answer: "No. Cost calculations use deterministic TypeScript logic, your workload inputs and the maintained pricing catalogue.",
-  },
-  {
-    question: "Where does the pricing data come from?",
-    answer: "The catalogue links to official provider pricing and documentation and records verification dates. Unsupported values remain null.",
-  },
-  {
-    question: "Will it recommend a weaker model?",
-    answer: "Only if the selected quality requirement permits it. Alternatives are filtered by task suitability and quality level.",
-  },
-  {
-    question: "Can strategies be stacked?",
-    answer: "Not automatically. The engine documents the applied order and avoids unsupported discount combinations or double-counting.",
+    answer:
+      "No. Every cost, savings, and strategy number is calculated in deterministic TypeScript using your workload inputs and our maintained pricing catalogue.",
   },
   {
     question: "Does the analyzer send my workload to an LLM?",
-    answer: "The current manual workflow does not use a language model. Workload analysis runs locally in the application logic.",
+    answer:
+      "The manual calculator runs 100% locally in your browser with zero LLM calls. Only if you choose the optional plain-English AI intake does the server call Google Gemini to extract structured fields — never to calculate prices or savings.",
+  },
+  {
+    question: "Where does the pricing data come from?",
+    answer:
+      "The catalogue links directly to official provider pricing and documentation pages and records verification dates. Unsupported values remain null rather than guessed.",
+  },
+  {
+    question: "Will it recommend a weaker model?",
+    answer:
+      "Only if the selected quality requirement permits it. Alternatives are strictly filtered by task suitability, context limits, and your chosen quality tier.",
+  },
+  {
+    question: "Can strategies be stacked?",
+    answer:
+      "Never blindly. The engine enforces an explicit evaluation order and blocks unsupported discount combinations so savings are never double-counted.",
+  },
+];
+
+const mockedStories = [
+  {
+    quote:
+      "We were running frontier models on 4M monthly support tickets just because nobody had checked whether prefix caching plus a smaller tier held quality.",
+    author: "Eng Lead, B2B Support SaaS",
+    tag: "[MOCKED] Illustrative scenario",
+    tilt: "-rotate-1",
+  },
+  {
+    quote:
+      "Having source links and exact assumptions printed right on the audit receipt made it a five-minute sign-off with finance instead of a three-week debate.",
+    author: "VP Engineering, Workflow AI",
+    tag: "[MOCKED] Illustrative scenario",
+    tilt: "rotate-1",
+  },
+  {
+    quote:
+      "Separating real provider batch pricing from speculative routing meant our team shipped the zero-risk caching win the same afternoon.",
+    author: "Staff ML Engineer, FinOps Tooling",
+    tag: "[MOCKED] Illustrative scenario",
+    tilt: "-rotate-[0.6deg]",
   },
 ];
 
 export function ProviderStrip() {
   return (
-    <section aria-label="Supported LLM providers" className="border-y border-[#263247]/70">
-      <div className="mx-auto max-w-[1180px] px-5 py-7 sm:px-8">
-        <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
-          Provider coverage
+    <section
+      aria-label="Supported LLM providers"
+      className="rs-surface border-b border-[var(--rs-rule)]"
+    >
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <p className="mb-5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rs-muted)]">
+          Verified list pricing across six providers
         </p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {providers.map((provider) => (
             <div
               key={provider}
-              className="flex h-12 items-center justify-center rounded-lg border border-[#263247] bg-[#111827]/55 text-sm font-medium text-[#CBD5E1]"
+              className="rs-card flex h-12 items-center justify-center px-3 text-sm font-medium text-[var(--rs-text)]"
             >
               {provider}
             </div>
@@ -97,48 +126,66 @@ export function ProviderStrip() {
 }
 
 export function HowItWorks() {
-  const steps = [
+  const steps: Array<{ num: string; title: string; text: string; art: 0 | 1 | 2 }> = [
     {
-      icon: SlidersHorizontal,
+      num: "01",
       title: "Describe your workload",
-      text: "Add request volume, token estimates and quality needs for each workload line.",
+      text: "Type a plain-English summary for optional AI field extraction, or enter request volume, token averages, and quality bounds directly.",
+      art: 0,
     },
     {
-      icon: ScanSearch,
+      num: "02",
       title: "Compare eligible models",
-      text: "Filter the catalogue by provider, task, quality and actual model capabilities.",
+      text: "Filter the catalogue by provider, task fit, context limits, and quality tier — then inspect caching, batching, and routing rules.",
+      art: 1,
     },
     {
-      icon: GitBranch,
-      title: "Choose transparent savings",
-      text: "Review strategy assumptions, trade-offs and source-backed cost comparisons.",
+      num: "03",
+      title: "Export a defensible plan",
+      text: "Review transparent assumptions, print or share a revocable 30-day report link, and email the breakdown to your team.",
+      art: 2,
     },
   ];
 
   return (
-    <section id="how-it-works" className="mx-auto max-w-[1180px] scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
-      <div className="max-w-2xl">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#818CF8]">How it works</p>
-        <h2 className="text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
-          From workload data to a defensible cost plan.
-        </h2>
-      </div>
-      <div className="mt-12 grid gap-4 md:grid-cols-3">
-        {steps.map((step, index) => {
-          const Icon = step.icon;
-          return (
-            <article key={step.title} className="surface relative rounded-xl p-6">
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#6366F1]/12 text-[#818CF8]">
-                  <Icon aria-hidden="true" size={20} />
-                </span>
-                <span className="text-xs font-semibold text-[#94A3B8]">0{index + 1}</span>
+    <section
+      id="how-it-works"
+      className="rs-surface relative scroll-mt-20 border-b border-[var(--rs-rule)] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+            How it works
+          </p>
+          <h2 className="rs-serif mt-3 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
+            From raw token volume to an auditable cost plan.
+          </h2>
+        </div>
+
+        <div className="relative mt-14 grid gap-8 md:grid-cols-3">
+          {steps.map((step) => (
+            <article
+              key={step.title}
+              className="rs-card flex flex-col justify-between p-6 sm:p-7"
+            >
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold tracking-widest text-[var(--rs-accent)]">
+                    STEP {step.num}
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-[var(--rs-second)]" aria-hidden="true" />
+                </div>
+                <div className="my-4 flex justify-center">
+                  <StepLineArt step={step.art} />
+                </div>
+                <h3 className="rs-serif mt-4 text-2xl font-normal text-[var(--rs-text)]">
+                  {step.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{step.text}</p>
               </div>
-              <h3 className="text-lg font-semibold text-[#F8FAFC]">{step.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-[#94A3B8]">{step.text}</p>
             </article>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -146,38 +193,67 @@ export function HowItWorks() {
 
 export function Strategies() {
   return (
-    <section id="strategies" className="scroll-mt-24 border-y border-[#263247]/70 bg-[#111827]/35">
-      <div className="mx-auto max-w-[1180px] px-5 py-24 sm:px-8 sm:py-32">
+    <section
+      id="strategies"
+      className="rs-paper scroll-mt-20 border-b border-[var(--rs-rule)] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#818CF8]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
               Optimization strategies
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
-              Cost reductions with clear boundaries.
+            <h2 className="rs-serif mt-3 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
+              Five levers with clear engineering boundaries.
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-7 text-[#94A3B8]">
-            Every estimate separates provider evidence, engineering judgment and unsupported assumptions.
+          <p className="max-w-md text-sm leading-7 text-[var(--rs-muted)]">
+            Every estimate separates verified provider rates, workload assumptions, and unsupported
+            discounts so nothing is hidden or double-counted.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[#263247] bg-[#263247] md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {strategies.map((strategy) => {
             const Icon = strategy.icon;
             return (
-              <article key={strategy.title} className="bg-[#111827] p-6 sm:p-7">
+              <article key={strategy.title} className="rs-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#263247] text-[#818CF8]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-accent)]">
                     <Icon aria-hidden="true" size={18} />
                   </span>
-                  <span className="font-mono text-xs text-[#94A3B8]">{strategy.number}</span>
+                  <span className="font-mono text-xs font-semibold text-[var(--rs-muted)]">
+                    {strategy.number}
+                  </span>
                 </div>
-                <h3 className="mt-6 text-lg font-semibold leading-7 text-[#F8FAFC]">{strategy.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-[#94A3B8]">{strategy.text}</p>
+                <h3 className="rs-serif mt-5 text-xl font-normal text-[var(--rs-text)]">
+                  {strategy.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-7 text-[var(--rs-muted)]">{strategy.text}</p>
               </article>
             );
           })}
+          <article className="rs-postit flex flex-col justify-between p-6 sm:p-7">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#ef5a3c]">
+                Studio rule
+              </p>
+              <h3 className="rs-serif mt-3 text-2xl italic leading-snug text-[#1c1c1e]">
+                “Never stack discounts a provider won’t honor on your invoice.”
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-[#5b5954]">
+                TokenWise evaluates strategies in a documented order and flags every limitation next
+                to the number.
+              </p>
+            </div>
+            <Link
+              href="/analyze"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#1c1c1e] underline decoration-[#ef5a3c] decoration-2 underline-offset-4 hover:text-[#ef5a3c]"
+            >
+              Run your own workload
+              <ArrowRight aria-hidden="true" size={14} />
+            </Link>
+          </article>
         </div>
       </div>
     </section>
@@ -189,47 +265,89 @@ export function Benefits() {
     {
       icon: ShieldCheck,
       title: "Quality stays explicit",
-      text: "State whether you need frontier quality, good-enough output or the cheapest usable model.",
+      text: "State whether each workload requires frontier quality, good-enough output, or the cheapest usable model.",
     },
     {
       icon: Layers3,
-      title: "No strategy stacking",
-      text: "The calculation order prevents assumptions from being combined or savings from being counted twice.",
+      title: "No double-counting",
+      text: "The deterministic engine enforces evaluation order and blocks invalid discount stacking.",
     },
     {
       icon: BadgeCheck,
       title: "Source-aware results",
-      text: "Pricing references and verification dates remain visible alongside the recommendation.",
+      text: "Official provider pricing links and verification dates stay attached to every recommendation.",
     },
   ];
 
   return (
-    <section className="mx-auto max-w-[1180px] px-5 py-24 sm:px-8 sm:py-32">
-      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-        <div>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#818CF8]">Built for clarity</p>
-          <h2 className="text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
-            Savings you can inspect, not promises you have to trust.
-          </h2>
-          <p className="mt-5 max-w-xl text-base leading-8 text-[#94A3B8]">
-            TokenWise is designed around deterministic inputs and visible limitations, so you can understand what changed and why.
-          </p>
+    <section className="rs-surface border-b border-[var(--rs-rule)] py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+              Built for clarity
+            </p>
+            <h2 className="rs-serif mt-3 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
+              Savings you can inspect, not promises you have to trust.
+            </h2>
+            <p className="mt-5 max-w-xl text-base leading-8 text-[var(--rs-muted)]">
+              TokenWise is built around deterministic math and visible limitations, so engineering
+              and finance can agree on what changed and why.
+            </p>
+          </div>
+          <div className="grid gap-4">
+            {benefits.map((benefit) => {
+              const Icon = benefit.icon;
+              return (
+                <article key={benefit.title} className="rs-card flex gap-4 p-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-[var(--rs-second)]/15 text-[var(--rs-second-ink)]">
+                    <Icon aria-hidden="true" size={19} />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-[var(--rs-text)]">{benefit.title}</h3>
+                    <p className="mt-1.5 text-sm leading-7 text-[var(--rs-muted)]">
+                      {benefit.text}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
-        <div className="grid gap-4">
-          {benefits.map((benefit) => {
-            const Icon = benefit.icon;
-            return (
-              <article key={benefit.title} className="flex gap-4 rounded-xl border border-[#263247] bg-[#111827]/55 p-5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#10B981]/10 text-[#10B981]">
-                  <Icon aria-hidden="true" size={19} />
-                </span>
-                <div>
-                  <h3 className="font-semibold text-[#F8FAFC]">{benefit.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[#94A3B8]">{benefit.text}</p>
-                </div>
-              </article>
-            );
-          })}
+
+        {/* Taped Editorial Notes (Explicitly labeled [MOCKED] per assignment spec) */}
+        <div className="mt-20 border-t border-[var(--rs-rule)] pt-16">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-muted)]">
+                Illustrative engineering notes · [MOCKED]
+              </p>
+              <h3 className="rs-serif mt-2 text-2xl font-normal text-[var(--rs-text)] sm:text-3xl">
+                Where teams usually find immediate margin
+              </h3>
+            </div>
+            <span className="rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--rs-muted)]">
+              [MOCKED] Sample scenarios
+            </span>
+          </div>
+          <div className="grid gap-7 md:grid-cols-3">
+            {mockedStories.map((story) => (
+              <figure
+                key={story.author}
+                className={`rs-taped ${story.tilt} flex flex-col justify-between p-6 pt-8 hover:rotate-0`}
+              >
+                <blockquote className="rs-serif text-[17px] leading-relaxed text-[#1c1c1e]">
+                  “{story.quote}”
+                </blockquote>
+                <figcaption className="mt-6 border-t border-black/10 pt-3">
+                  <p className="text-xs font-semibold text-[#1c1c1e]">{story.author}</p>
+                  <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5b5954]">
+                    {story.tag}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -238,23 +356,54 @@ export function Benefits() {
 
 export function FAQ() {
   return (
-    <section id="faq" className="scroll-mt-24 border-t border-[#263247]/70">
-      <div className="mx-auto max-w-[800px] px-5 py-24 sm:px-8 sm:py-32">
-        <div className="text-center">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#818CF8]">FAQ</p>
-          <h2 className="text-3xl font-semibold tracking-tight text-[#F8FAFC]">Questions about the analysis</h2>
+    <section
+      id="faq"
+      className="rs-paper scroll-mt-20 border-b border-[var(--rs-rule)] py-20 sm:py-28"
+    >
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.45fr] lg:px-8">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+            Questions
+          </p>
+          <h2 className="rs-serif mt-3 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-4xl">
+            How the numbers are produced
+          </h2>
+          <div className="mt-8 divide-y divide-[var(--rs-rule)] border-y border-[var(--rs-rule)]">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-medium text-[var(--rs-text)] [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <ChevronDown
+                    aria-hidden="true"
+                    size={18}
+                    className="shrink-0 text-[var(--rs-muted)] transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <p className="max-w-[65ch] pb-5 pr-6 text-sm leading-7 text-[var(--rs-muted)]">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
-        <div className="mt-10 divide-y divide-[#263247] border-y border-[#263247]">
-          {faqs.map((faq) => (
-            <details key={faq.question} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left font-medium text-[#F8FAFC] [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown aria-hidden="true" size={18} className="shrink-0 text-[#94A3B8] transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="max-w-[680px] pb-5 pr-8 text-sm leading-7 text-[#94A3B8]">{faq.answer}</p>
-            </details>
-          ))}
-        </div>
+
+        <aside className="flex items-start lg:pt-16">
+          <div className="rs-postit w-full p-6">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#ef5a3c]">
+              Ready in 60 seconds
+            </p>
+            <p className="rs-serif mt-2.5 text-xl italic leading-snug text-[#1c1c1e]">
+              No account, no API keys, no credit card.
+            </p>
+            <p className="mt-2.5 text-sm leading-6 text-[#5b5954]">
+              Paste a rough description of your LLM traffic or load a sample workload to inspect a
+              full report immediately.
+            </p>
+            <Link href="/analyze" className="rs-btn mt-5 w-full">
+              Start free audit
+            </Link>
+          </div>
+        </aside>
       </div>
     </section>
   );
@@ -262,23 +411,26 @@ export function FAQ() {
 
 export function FinalCTA() {
   return (
-    <section className="px-5 pb-20 sm:px-8 sm:pb-24">
-      <div className="relative mx-auto max-w-[1180px] overflow-hidden rounded-2xl border border-[#6366F1]/35 bg-[#111827] px-6 py-12 text-center sm:px-10 sm:py-16">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.16),transparent_22rem)]" aria-hidden="true" />
-        <div className="relative">
-          <Sparkles aria-hidden="true" className="mx-auto text-[#818CF8]" size={22} />
-          <h2 className="mx-auto mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
-            Understand before you optimize.
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#94A3B8]">
-            Bring your workload structure, model choices and quality requirements into one transparent analysis.
-          </p>
-          <Link
-            href="/analyze"
-            className="mt-8 inline-flex h-12 items-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(99,102,241,0.22)] transition-all hover:bg-[#5659D8]"
-          >
+    <section className="rs-dark-band py-20 sm:py-24">
+      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <FannedReportCards />
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3ec0bb]">
+          Deterministic cost studio
+        </p>
+        <h2 className="rs-serif mx-auto mt-3 max-w-2xl text-3xl font-normal tracking-tight text-[#f4f2ea] sm:text-5xl">
+          Understand before you optimize.
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-[#f4f2ea]/75 sm:text-base">
+          Bring your workload structure, model choices, and quality requirements into one
+          transparent, shareable analysis.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/analyze" className="rs-btn">
             Analyze my LLM costs
-            <ArrowRight aria-hidden="true" size={17} />
+            <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+          <Link href="/results" className="rs-btn rs-btn-ghost">
+            View latest report
           </Link>
         </div>
       </div>

@@ -60,14 +60,14 @@ function ChartsPlaceholder() {
       aria-busy="true"
     >
       <div className="mb-5">
-        <div className="h-3 w-32 rounded bg-[#263247]/70" />
-        <div className="mt-3 h-8 w-64 max-w-full rounded bg-[#263247]/70" />
+        <div className="h-3 w-32 rounded bg-[var(--rs-rule)]" />
+        <div className="mt-3 h-8 w-64 max-w-full rounded bg-[var(--rs-rule)]" />
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="surface h-[390px] rounded-2xl" />
-        <div className="surface h-[390px] rounded-2xl" />
+        <div className="rs-card h-[390px]" />
+        <div className="rs-card h-[390px]" />
       </div>
-      <div className="surface mt-5 h-[360px] rounded-2xl" />
+      <div className="rs-card mt-5 h-[360px]" />
     </section>
   );
 }

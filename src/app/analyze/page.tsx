@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, Info, Plus, RotateCcw, Save } from "lucide-react";
-import Link from "next/link";
+import { ArrowRight, BarChart3, Info, Plus, RotateCcw, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import modelsCatalogue from "@/data/models.json";
-import { Brand } from "@/components/Brand";
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { WorkloadCard } from "@/components/WorkloadCard";
 import { WorkloadIntake } from "@/components/WorkloadIntake";
 import { saveStoredAnalysis } from "@/lib/results-state";
@@ -53,7 +53,6 @@ export default function AnalyzePage() {
           setLines([]);
           setStorageNotice("Saved data was invalid or outdated and has been cleared.");
         }
-
       } else if (stored.status === "invalid") {
         clearStoredWorkloads(window.localStorage);
         setStorageNotice("Corrupted saved data was cleared.");
@@ -155,57 +154,51 @@ export default function AnalyzePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#080D19]">
-      <header className="border-b border-[#263247]/80 bg-[#080D19]/95">
-        <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Brand compact />
-          <Link
-            href="/"
-            className="text-sm font-medium text-[#94A3B8] transition-colors hover:text-[#F8FAFC]"
-          >
-            Back to landing page
-          </Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col rs-paper">
+      <Navbar />
 
-      <main className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 sm:py-14">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="flex flex-col gap-6 border-b border-[var(--rs-rule)] pb-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#818CF8]">
-              LLM cost analysis
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--rs-accent)]">
+              LLM cost studio · Deterministic engine
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
+            <h1 className="rs-serif mt-2.5 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
               Analyze workloads
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-[#94A3B8]">
-              Estimate monthly usage costs with the verified pricing catalogue. Results are deterministic and include explicit assumptions where workload details are unknown.
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--rs-muted)]">
+              Estimate monthly usage costs with the verified pricing catalogue. Results are
+              deterministic and include explicit assumptions wherever workload details are unknown.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={handleLoadExample}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#263247] px-4 text-sm font-semibold text-[#CBD5E1] transition-colors hover:border-[#94A3B8]/60 hover:text-[#F8FAFC]"
+              className="secondary-button"
             >
-              <Info aria-hidden="true" size={16} />
+              <Info aria-hidden="true" size={15} />
               Load example
             </button>
             <button
               type="button"
               onClick={handleReset}
               disabled={lines.length === 0}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#263247] px-4 text-sm font-semibold text-[#94A3B8] transition-colors hover:border-[#EF4444]/50 hover:text-[#FCA5A5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="secondary-button"
             >
-              <RotateCcw aria-hidden="true" size={16} />
+              <RotateCcw aria-hidden="true" size={15} />
               Reset
             </button>
           </div>
         </div>
 
         {storageNotice && (
-          <div className="mt-6 flex items-start gap-2 rounded-lg border border-[#263247] bg-[#111827]/60 px-4 py-3 text-sm text-[#94A3B8]" role="status">
-            <Save aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-[#818CF8]" />
-            {storageNotice}
+          <div
+            className="mt-6 flex items-start gap-2.5 rounded-md border border-[var(--rs-rule)] bg-[var(--rs-card)] px-4 py-3 text-sm text-[var(--rs-muted)]"
+            role="status"
+          >
+            <Save aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-[var(--rs-accent)]" />
+            <span>{storageNotice}</span>
           </div>
         )}
 
@@ -216,19 +209,25 @@ export default function AnalyzePage() {
           }}
         />
 
-        <section className="mt-8 grid gap-3 sm:grid-cols-3" aria-label="Workload totals">
+        <section className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Workload totals">
           <TotalCard label="Workloads" value={totals.workloadCount.toLocaleString()} />
           <TotalCard label="Monthly requests" value={totals.requests.toLocaleString()} />
-          <TotalCard label="Monthly input / output tokens" value={`${totals.inputTokens.toLocaleString()} / ${totals.outputTokens.toLocaleString()}`} />
+          <TotalCard
+            label="Monthly input / output tokens"
+            value={`${totals.inputTokens.toLocaleString()} / ${totals.outputTokens.toLocaleString()}`}
+          />
         </section>
 
         <div className="mt-8 space-y-5">
           {lines.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#263247] bg-[#111827]/35 px-6 py-14 text-center">
-              <BarChart3 aria-hidden="true" className="mx-auto text-[#818CF8]" size={28} />
-              <h2 className="mt-4 font-semibold text-[#F8FAFC]">No workload lines yet</h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[#94A3B8]">
-                Add a workload line or load the clearly labelled example to begin.
+            <div className="rounded-md border-2 border-dashed border-[var(--rs-rule)] bg-[var(--rs-card)]/70 px-6 py-14 text-center">
+              <BarChart3 aria-hidden="true" className="mx-auto text-[var(--rs-accent)]" size={28} />
+              <h2 className="rs-serif mt-4 text-2xl font-normal text-[var(--rs-text)]">
+                No workload lines yet
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-[var(--rs-muted)]">
+                Describe a workload with Gemini above, add a manual workload line, or load the
+                clearly labelled example to begin.
               </p>
             </div>
           ) : (
@@ -252,43 +251,51 @@ export default function AnalyzePage() {
           )}
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-7 flex flex-col gap-3 border-t border-[var(--rs-rule)] pt-6 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => {
               clearAnalysisFeedback();
               setLines((current) => addWorkloadLine(current));
             }}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#6366F1]/60 bg-[#6366F1]/10 px-4 text-sm font-semibold text-[#E0E7FF] transition-colors hover:bg-[#6366F1]/20"
+            className="secondary-button"
           >
-            <Plus aria-hidden="true" size={17} />
+            <Plus aria-hidden="true" size={16} />
             Add workload
           </button>
           <button
             type="button"
             onClick={handleAnalyze}
             disabled={!canAnalyze}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-colors hover:bg-[#5659D8] disabled:cursor-not-allowed disabled:bg-[#263247] disabled:text-[#94A3B8] disabled:shadow-none"
+            className="primary-button"
           >
             Analyze my LLM costs
+            <ArrowRight aria-hidden="true" size={16} />
           </button>
         </div>
 
         {submittedNotice && (
-          <div className="mt-5 rounded-lg border border-[#10B981]/25 bg-[#10B981]/5 px-4 py-3 text-sm leading-6 text-[#CBD5E1]" role="status">
+          <div
+            className="mt-5 rounded-md border border-[var(--rs-accent)]/40 bg-[var(--rs-card)] px-4 py-3 text-sm leading-6 text-[var(--rs-text)]"
+            role="status"
+          >
             {submittedNotice}
           </div>
         )}
       </main>
+
+      <Footer />
     </div>
   );
 }
 
 function TotalCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="surface rounded-xl px-4 py-4">
-      <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#94A3B8]">{label}</p>
-      <p className="mt-2 text-xl font-semibold text-[#F8FAFC]">{value}</p>
+    <div className="rs-card px-5 py-4">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+        {label}
+      </p>
+      <p className="rs-serif mt-1.5 text-2xl font-normal text-[var(--rs-text)]">{value}</p>
     </div>
   );
 }

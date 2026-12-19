@@ -39,7 +39,9 @@ import type {
   Recommendation,
   WorkloadCostBreakdown,
 } from "@/types/analysis";
-import { Brand } from "@/components/Brand";
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
+import { MarginScrawl } from "@/components/StudioArt";
 import { LazyResultsCharts } from "@/components/results/LazyResultsCharts";
 import {
   publicReportCreatedSchema,
@@ -115,7 +117,8 @@ export function ResultsDashboard() {
           clearStoredAnalysis(window.localStorage);
           setState({
             kind: "invalid",
-            message: "The saved analysis was invalid or outdated and has been cleared. Run a new analysis to continue.",
+            message:
+              "The saved analysis was invalid or outdated and has been cleared. Run a new analysis to continue.",
           });
           return;
         }
@@ -128,7 +131,8 @@ export function ResultsDashboard() {
           clearStoredAnalysis(window.localStorage);
           setState({
             kind: "invalid",
-            message: "The saved workload no longer matches the verified catalogue and has been cleared. Review the workload and run a new analysis.",
+            message:
+              "The saved workload no longer matches the verified catalogue and has been cleared. Review the workload and run a new analysis.",
           });
           return;
         }
@@ -148,13 +152,15 @@ export function ResultsDashboard() {
     };
   }, []);
 
-  const allExpanded = state.kind === "ready" &&
+  const allExpanded =
+    state.kind === "ready" &&
     state.result.workloadBreakdown.length > 0 &&
     state.result.workloadBreakdown.every((workload) => expanded[workload.workloadId]);
 
-  const sourceLinks = useMemo(() => (
-    state.kind === "ready" ? [...new Set(state.result.pricingSources)] : []
-  ), [state]);
+  const sourceLinks = useMemo(
+    () => (state.kind === "ready" ? [...new Set(state.result.pricingSources)] : []),
+    [state],
+  );
 
   function handleRecalculate() {
     if (state.kind !== "ready") return;
@@ -166,7 +172,9 @@ export function ResultsDashboard() {
         modelsCatalogue,
       );
       if (!validation.success) {
-        setNotice("The saved workload is no longer valid for this catalogue. Edit it before recalculating.");
+        setNotice(
+          "The saved workload is no longer valid for this catalogue. Edit it before recalculating.",
+        );
         return;
       }
       const result = analyzeWorkload(validation.data);
@@ -190,10 +198,7 @@ export function ResultsDashboard() {
       return;
     }
     try {
-      saveStoredWorkloads(
-        window.localStorage,
-        state.stored.workloadInput.workloadLines,
-      );
+      saveStoredWorkloads(window.localStorage, state.stored.workloadInput.workloadLines);
       router.push("/analyze");
     } catch (error) {
       setNotice(`Could not prepare the workload editor: ${messageFromError(error)}`);
@@ -204,14 +209,20 @@ export function ResultsDashboard() {
     const publicLinkWarning = shareToken
       ? " Your active public report link will also be revoked."
       : "";
-    if (!window.confirm(`Start a new analysis? This clears the saved analysis and workload lines.${publicLinkWarning}`)) {
+    if (
+      !window.confirm(
+        `Start a new analysis? This clears the saved analysis and workload lines.${publicLinkWarning}`,
+      )
+    ) {
       return;
     }
     try {
       if (shareToken) {
         const response = await fetch(`/api/reports/${shareToken}`, { method: "DELETE" });
         if (!response.ok && response.status !== 404) {
-          throw new Error("The existing public link could not be revoked; the saved analysis was not cleared.");
+          throw new Error(
+            "The existing public link could not be revoked; the saved analysis was not cleared.",
+          );
         }
       }
       clearStoredAnalysis(window.localStorage);
@@ -251,10 +262,13 @@ export function ResultsDashboard() {
       });
       const payload: unknown = await response.json();
       if (!response.ok) {
-        const message = typeof payload === "object" && payload !== null &&
-          "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "The public report could not be created.";
+        const message =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "The public report could not be created.";
         throw new Error(message);
       }
       const created = publicReportCreatedSchema.safeParse(payload);
@@ -262,7 +276,9 @@ export function ResultsDashboard() {
         throw new Error("The server returned an invalid report link.");
       }
       setShareToken(created.data.token);
-      setShareNotice(`Created a public link that expires ${new Date(created.data.expiresAt).toLocaleString()}.`);
+      setShareNotice(
+        `Created a public link that expires ${new Date(created.data.expiresAt).toLocaleString()}.`,
+      );
     } catch (error) {
       setShareNotice(`Could not create public report: ${messageFromError(error)}`);
     } finally {
@@ -279,7 +295,9 @@ export function ResultsDashboard() {
     const url = `${window.location.origin}/reports/${shareToken}`;
     try {
       await navigator.clipboard.writeText(url);
-      setShareNotice("Public report link copied. Anyone with the link can view this report.");
+      setShareNotice(
+        "Public report link copied. Anyone with the link can view this report.",
+      );
     } catch (error) {
       setShareNotice(`Could not copy the report link: ${messageFromError(error)}`);
     }
@@ -293,10 +311,13 @@ export function ResultsDashboard() {
       const response = await fetch(`/api/reports/${shareToken}`, { method: "DELETE" });
       if (!response.ok) {
         const payload: unknown = await response.json();
-        const message = typeof payload === "object" && payload !== null &&
-          "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "The report link could not be revoked.";
+        const message =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "The report link could not be revoked.";
         throw new Error(message);
       }
       setShareToken(null);
@@ -312,45 +333,62 @@ export function ResultsDashboard() {
   function toggleAllWorkloads() {
     if (state.kind !== "ready") return;
     const open = !allExpanded;
-    setExpanded(Object.fromEntries(
-      state.result.workloadBreakdown.map((workload) => [workload.workloadId, open]),
-    ));
+    setExpanded(
+      Object.fromEntries(
+        state.result.workloadBreakdown.map((workload) => [workload.workloadId, open]),
+      ),
+    );
   }
 
   if (state.kind === "loading") {
     return (
       <PageFrame>
-        <main className="mx-auto max-w-[1180px] px-5 py-16 sm:px-8" role="status" aria-live="polite">
-          <p className="text-sm text-[#94A3B8]">Restoring and recalculating your analysis…</p>
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-16 sm:px-6 lg:px-8"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="text-sm text-[var(--rs-muted)]">
+            Restoring and recalculating your analysis…
+          </p>
         </main>
       </PageFrame>
     );
   }
 
   if (state.kind === "missing" || state.kind === "invalid" || state.kind === "error") {
-    const heading = state.kind === "missing"
-      ? "No analysis to show yet"
-      : state.kind === "invalid"
-        ? "Saved analysis needs attention"
-        : "Results could not be loaded";
-    const description = state.kind === "missing"
-      ? "Analyze a workload to see calculated costs, strategy contributions and model alternatives here."
-      : state.message;
+    const heading =
+      state.kind === "missing"
+        ? "No analysis to show yet"
+        : state.kind === "invalid"
+          ? "Saved analysis needs attention"
+          : "Results could not be loaded";
+    const description =
+      state.kind === "missing"
+        ? "Analyze a workload to see calculated costs, strategy contributions, and eligible model alternatives here."
+        : state.message;
     return (
       <PageFrame>
-        <main className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8">
-          <section className="surface mx-auto max-w-2xl rounded-2xl p-7 sm:p-10" aria-labelledby="empty-heading">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#818CF8]">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-14 sm:px-6 lg:px-8"
+        >
+          <section
+            className="rs-card rs-shadow mx-auto max-w-2xl p-7 sm:p-10"
+            aria-labelledby="empty-heading"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
               Analysis results
             </p>
-            <h1 id="empty-heading" className="mt-3 text-3xl font-semibold text-[#F8FAFC]">
+            <h1
+              id="empty-heading"
+              className="rs-serif mt-3 text-3xl font-normal text-[var(--rs-text)] sm:text-4xl"
+            >
               {heading}
             </h1>
-            <p className="mt-4 leading-7 text-[#94A3B8]">{description}</p>
-            <Link
-              href="/analyze"
-              className="mt-7 inline-flex h-11 items-center gap-2 rounded-lg bg-[#5F62E8] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#5659D8]"
-            >
+            <p className="mt-4 leading-7 text-[var(--rs-muted)]">{description}</p>
+            <Link href="/analyze" className="primary-button mt-7">
               <ArrowLeft aria-hidden="true" size={16} />
               Go to workload analysis
             </Link>
@@ -362,29 +400,33 @@ export function ResultsDashboard() {
 
   const { result } = state;
   const savingsMessage = getSavingsMessage(result.monthlySavings);
-  const meterlineSavings = result.strategyBreakdown.find(
-    (strategy) => strategy.strategy === "committed-capacity",
-  )?.monthlySavings ?? 0;
+  const meterlineSavings =
+    result.strategyBreakdown.find((strategy) => strategy.strategy === "committed-capacity")
+      ?.monthlySavings ?? 0;
   const technicalSavings = result.monthlySavings - meterlineSavings;
 
   return (
     <PageFrame>
-      <main className="mx-auto max-w-[1180px] px-5 py-9 sm:px-8 sm:py-12">
-        <div className="flex flex-col gap-6 border-b border-[#263247] pb-7 lg:flex-row lg:items-end lg:justify-between">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
+      >
+        <div className="flex flex-col gap-6 border-b border-[var(--rs-rule)] pb-7 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#818CF8]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
               Deterministic LLM cost analysis
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-[#F8FAFC] sm:text-4xl">
+            <h1 className="rs-serif mt-2.5 text-3xl font-normal tracking-tight text-[var(--rs-text)] sm:text-5xl">
               Your cost outlook
             </h1>
-            <p className="mt-3 text-sm leading-7 text-[#94A3B8]">
-              Estimates below were recalculated from your validated workload inputs and the current local pricing catalogue. They are not guaranteed savings.
+            <p className="mt-3 text-sm leading-7 text-[var(--rs-muted)]">
+              Estimates below were recalculated from your validated workload inputs and the current
+              local pricing catalogue. They are not guaranteed savings.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={handleEditWorkloads} className="secondary-button">
-              <ArrowLeft aria-hidden="true" size={15} />
+              <ArrowLeft aria-hidden="true" size={14} />
               Edit workloads
             </button>
             <button
@@ -393,11 +435,11 @@ export function ResultsDashboard() {
               disabled={busy}
               className="secondary-button"
             >
-              <RefreshCw aria-hidden="true" size={15} />
+              <RefreshCw aria-hidden="true" size={14} />
               {busy ? "Recalculating…" : "Recalculate"}
             </button>
             <button type="button" onClick={handleCopySummary} className="secondary-button">
-              <ClipboardCopy aria-hidden="true" size={15} />
+              <ClipboardCopy aria-hidden="true" size={14} />
               Copy summary
             </button>
             <button
@@ -405,20 +447,24 @@ export function ResultsDashboard() {
               onClick={() => setShareOpen((current) => !current)}
               aria-expanded={shareOpen}
               aria-controls="public-report-sharing"
-              className="secondary-button"
+              className="primary-button"
             >
-              <Share2 aria-hidden="true" size={15} />
+              <Share2 aria-hidden="true" size={14} />
               Share report
             </button>
             <button type="button" onClick={handleNewAnalysis} className="secondary-button">
-              <RotateCcw aria-hidden="true" size={15} />
+              <RotateCcw aria-hidden="true" size={14} />
               New analysis
             </button>
           </div>
         </div>
 
         {notice && (
-          <p className="mt-5 rounded-lg border border-[#263247] bg-[#111827] px-4 py-3 text-sm leading-6 text-[#CBD5E1]" role="status" aria-live="polite">
+          <p
+            className="mt-5 rounded-md border border-[var(--rs-rule)] bg-[var(--rs-card)] px-4 py-3 text-sm leading-6 text-[var(--rs-text)]"
+            role="status"
+            aria-live="polite"
+          >
             {notice}
           </p>
         )}
@@ -426,120 +472,249 @@ export function ResultsDashboard() {
         {shareOpen && (
           <section
             id="public-report-sharing"
-            className="mt-5 rounded-2xl border border-[#263247] bg-[#111827]/75 p-5 sm:p-6"
+            className="rs-card rs-shadow mt-5 p-5 sm:p-6"
             aria-labelledby="share-report-heading"
           >
-            <h2 id="share-report-heading" className="text-lg font-semibold text-[#F8FAFC]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-accent)]">
+              Revocable 30-day link
+            </p>
+            <h2
+              id="share-report-heading"
+              className="rs-serif mt-1 text-2xl font-normal text-[var(--rs-text)]"
+            >
               Create a public report link
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-[#CBD5E1]">
-              The report includes workload names, providers, models, request and token volumes, calculated costs, recommendations and assumptions. Anyone with the bearer link can view it for up to {PUBLIC_REPORT_TTL_DAYS} days. Expired reports are removed when that link is next requested or when a later report is created; do not include sensitive or customer-identifying information.
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--rs-muted)]">
+              The report includes workload names, providers, models, request and token volumes,
+              calculated costs, recommendations, and assumptions. Anyone with the bearer link can
+              view it for up to {PUBLIC_REPORT_TTL_DAYS} days. Expired reports are removed when that
+              link is next requested or when a later report is created; do not include sensitive or
+              customer-identifying information.
             </p>
-            <p className="mt-2 text-xs leading-5 text-[#94A3B8]">
-              The report is stored by Supabase. Google Gemini descriptions are not included. The link can be revoked while it is available; access to the bearer link also permits its holder to request revocation.
+            <p className="mt-2 text-xs leading-5 text-[var(--rs-muted)]">
+              The report is stored by Supabase. Google Gemini descriptions are not included. The
+              link can be revoked while it is available; access to the bearer link also permits its
+              holder to request revocation.
             </p>
-            <label className="mt-4 flex items-start gap-3 text-sm leading-6 text-[#CBD5E1]">
+            <label className="mt-4 flex items-start gap-3 text-sm leading-6 text-[var(--rs-text)]">
               <input
                 type="checkbox"
                 checked={shareConsent}
                 onChange={(event) => setShareConsent(event.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#6366F1]"
+                className="mt-1 h-4 w-4 accent-[#ef5a3c]"
               />
-              <span>I understand the report contents and consent to storing and sharing this analysis with anyone who receives its link.</span>
+              <span>
+                I understand the report contents and consent to storing and sharing this analysis
+                with anyone who receives its link.
+              </span>
             </label>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2.5">
               {!shareToken ? (
                 <button
                   type="button"
                   onClick={handleCreatePublicLink}
                   disabled={!shareConsent || shareBusy}
-                  className="primary-button disabled:cursor-not-allowed disabled:opacity-50"
+                  className="primary-button"
                 >
                   {shareBusy ? "Creating link…" : "Create public link"}
                 </button>
               ) : (
                 <>
-                  <button type="button" onClick={handleCopyPublicLink} className="secondary-button">
-                    <ClipboardCopy aria-hidden="true" size={15} />
+                  <button type="button" onClick={handleCopyPublicLink} className="primary-button">
+                    <ClipboardCopy aria-hidden="true" size={14} />
                     Copy public link
                   </button>
                   <button
                     type="button"
                     onClick={handleRevokePublicLink}
                     disabled={shareBusy}
-                    className="secondary-button border-[#EF4444]/40 text-[#FCA5A5]"
+                    className="secondary-button !text-[var(--rs-danger-ink)]"
                   >
-                    <Trash2 aria-hidden="true" size={15} />
+                    <Trash2 aria-hidden="true" size={14} />
                     {shareBusy ? "Revoking…" : "Revoke link"}
                   </button>
                 </>
               )}
             </div>
             {shareNotice && (
-              <p className="mt-3 text-sm leading-6 text-[#CBD5E1]" role="status" aria-live="polite">
+              <p
+                className="mt-3 text-sm leading-6 text-[var(--rs-text)]"
+                role="status"
+                aria-live="polite"
+              >
                 {shareNotice}
               </p>
             )}
           </section>
         )}
 
-        <section className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Headline financial metrics">
-          <MetricCard label="Current monthly cost" value={formatCurrency(result.currentMonthlyCost)} />
-          <MetricCard label="Optimized monthly cost" value={formatCurrency(result.optimizedMonthlyCost)} />
-          <MetricCard label="Estimated monthly savings" value={formatCurrency(result.monthlySavings)} accent />
-          <MetricCard label="Annual savings projection" value={formatCurrency(result.annualSavings)} accent note="Projection, not a guarantee" />
-          <MetricCard label="Savings percentage" value={formatPercentage(result.savingsPercentage)} accent />
+        {/* Headline Metrics + Torn-Edge Longhand Paper Audit Receipt */}
+        <section
+          className="mt-8 grid gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:items-start"
+          aria-label="Headline financial metrics"
+        >
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-2">
+            <MetricCard
+              label="Current monthly cost"
+              value={formatCurrency(result.currentMonthlyCost)}
+            />
+            <MetricCard
+              label="Optimized monthly cost"
+              value={formatCurrency(result.optimizedMonthlyCost)}
+            />
+            <MetricCard
+              label="Estimated monthly savings"
+              value={formatCurrency(result.monthlySavings)}
+              accent
+            />
+            <MetricCard
+              label="Annual savings projection"
+              value={formatCurrency(result.annualSavings)}
+              accent
+              note="Projection, not a guarantee"
+            />
+            <div className="col-span-2">
+              <MetricCard
+                label="Savings percentage"
+                value={formatPercentage(result.savingsPercentage)}
+                accent
+                note={`${result.workloadBreakdown.length} workload${result.workloadBreakdown.length === 1 ? "" : "s"} evaluated · catalogue verified ${result.catalogueVerifiedOn}`}
+              />
+            </div>
+          </div>
+
+          <aside className="rs-receipt" aria-label="Audit receipt summary">
+            <MarginScrawl pct={result.savingsPercentage} />
+            <div className="flex items-center justify-between border-b border-dashed border-black/20 pb-3">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#1f2b5c]">
+                  TOKENWISE AUDIT RECEIPT
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[#5b5954]">
+                  Verified catalogue · {result.catalogueVerifiedOn}
+                </p>
+              </div>
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ef5a3c]" aria-hidden="true" />
+            </div>
+
+            <dl className="mt-4 space-y-2.5 font-mono text-xs">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt className="text-[#5b5954]">CURRENT MONTHLY</dt>
+                <dd className="font-semibold text-[#1c1c1e]">
+                  {formatCurrency(result.currentMonthlyCost)}
+                </dd>
+              </div>
+              {result.strategyBreakdown
+                .filter((item) => item.applied || item.monthlySavings !== 0)
+                .map((item) => (
+                  <div
+                    key={item.strategy}
+                    className="flex items-baseline justify-between gap-4"
+                  >
+                    <dt className="truncate text-[#5b5954]">
+                      {strategyLabels[item.strategy].toUpperCase()}
+                    </dt>
+                    <dd
+                      className={`font-semibold ${
+                        item.monthlySavings >= 0 ? "text-[#ef5a3c]" : "text-[#b45309]"
+                      }`}
+                    >
+                      {item.monthlySavings >= 0 ? "-" : "+"}
+                      {formatCurrency(Math.abs(item.monthlySavings))}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+
+            <div className="mt-4 flex items-baseline justify-between border-t-2 border-[#1c1c1e] pt-3.5">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#5b5954]">
+                  EST. OPTIMIZED / MO
+                </p>
+                <p className="font-mono text-[11px] text-[#0f766e]">
+                  Saves {formatCurrency(result.annualSavings)}/yr
+                </p>
+              </div>
+              <p className="rs-serif text-3xl font-normal text-[#2340b0]">
+                {formatCurrency(result.optimizedMonthlyCost)}
+              </p>
+            </div>
+          </aside>
         </section>
 
-        <section className={`mt-6 rounded-2xl border px-5 py-5 sm:px-6 ${
-          savingsMessage.kind === "consultation"
-            ? "border-[#10B981]/35 bg-[#10B981]/[0.06]"
-            : savingsMessage.kind === "limited"
-              ? "border-[#263247] bg-[#111827]/75"
-              : "border-[#6366F1]/30 bg-[#6366F1]/[0.06]"
-        }`} aria-labelledby="savings-message-heading">
-          <h2 id="savings-message-heading" className="text-lg font-semibold text-[#F8FAFC]">
+        {/* Consultation / Price-Drop Lead Capture Band (Dark Charcoal Studio Band) */}
+        <section
+          className="rs-dark-band mt-10 rounded-md p-6 sm:p-8"
+          aria-labelledby="savings-message-heading"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#3ec0bb]">
+            {savingsMessage.kind === "consultation"
+              ? "High-impact savings opportunity"
+              : savingsMessage.kind === "limited"
+                ? "Stay ahead of price drops"
+                : "Plan summary"}
+          </p>
+          <h2
+            id="savings-message-heading"
+            className="rs-serif mt-2 text-2xl font-normal text-[#f4f2ea] sm:text-3xl"
+          >
             {savingsMessage.heading}
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#CBD5E1]">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#f4f2ea]/80">
             {savingsMessage.description}
           </p>
           {savingsMessage.kind === "consultation" ? (
             <div className="mt-5">
-              <dl className="grid gap-3 sm:grid-cols-2">
+              <dl className="grid gap-4 border-y border-white/15 py-4 sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-[#94A3B8]">Technical optimization contribution</dt>
-                  <dd className="mt-1 font-semibold text-[#10B981]">{formatCurrency(technicalSavings)} / month</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f4f2ea]/65">
+                    Technical optimization contribution
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[#3ec0bb]">
+                    {formatCurrency(technicalSavings)} / month
+                  </dd>
                 </div>
                 <div>
-                  <dt className="text-xs uppercase tracking-wide text-[#94A3B8]">Standalone Meterline assumption</dt>
-                  <dd className="mt-1 font-semibold text-[#10B981]">{formatCurrency(meterlineSavings)} / month</dd>
+                  <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f4f2ea]/65">
+                    Standalone Meterline assumption
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[#3ec0bb]">
+                    {formatCurrency(meterlineSavings)} / month
+                  </dd>
                 </div>
               </dl>
-              <p className="mt-4 max-w-3xl text-sm leading-6 text-[#CBD5E1]">
-                Request a follow-up about the estimated consultation opportunity. This is not a booking or confirmation, and the Meterline discount remains an unverified assignment assumption.
+              <p className="mt-4 max-w-3xl text-sm leading-6 text-[#f4f2ea]/80">
+                Request a follow-up about the estimated consultation opportunity. This is not a
+                booking or confirmation, and the Meterline discount remains an unverified assignment
+                assumption.
               </p>
-              <LeadCaptureForm ctaType="meterline-consultation" workloadInput={state.stored.workloadInput} />
+              <LeadCaptureForm
+                ctaType="meterline-consultation"
+                workloadInput={state.stored.workloadInput}
+              />
             </div>
           ) : savingsMessage.kind === "limited" ? (
             <div className="mt-4">
-              <p className="max-w-3xl text-sm leading-6 text-[#CBD5E1]">
-                Register for future price-drop updates. TokenWise will send a relevant read-only report link where delivery is available; this does not guarantee a discount or future price change.
+              <p className="max-w-3xl text-sm leading-6 text-[#f4f2ea]/80">
+                Register for future price-drop updates. TokenWise will send a relevant read-only
+                report link where delivery is available; this does not guarantee a discount or
+                future price change.
               </p>
               <LeadCaptureForm ctaType="price-drop" workloadInput={state.stored.workloadInput} />
             </div>
           ) : (
-            <p className="mt-3 text-xs leading-5 text-[#94A3B8]">
-              Estimated total savings include only the selected per-workload plans. Meterline is evaluated separately and is not stacked with technical optimizations.
+            <p className="mt-3 text-xs leading-5 text-[#f4f2ea]/70">
+              Estimated total savings include only the selected per-workload plans. Meterline is
+              evaluated separately and is not stacked with technical optimizations.
             </p>
           )}
         </section>
 
-        <div className="mt-10">
+        <div className="mt-12">
           <LazyResultsCharts result={result} />
         </div>
 
-        <section className="mt-11" aria-labelledby="strategy-heading">
+        <section className="mt-12" aria-labelledby="strategy-heading">
           <SectionHeading
             eyebrow="Transparent calculations"
             heading="Optimization strategy breakdown"
@@ -558,15 +733,19 @@ export function ResultsDashboard() {
           </div>
         </section>
 
-        <section className="mt-11" aria-labelledby="workloads-heading">
+        <section className="mt-12" aria-labelledby="workloads-heading">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
               eyebrow="Workload-level results"
               heading="Detailed breakdown"
               id="workloads-heading"
-              description="Expand a workload to see its selected plan, applied strategies and eligible model alternatives."
+              description="Expand a workload to see its selected plan, applied strategies, and eligible model alternatives."
             />
-            <button type="button" onClick={toggleAllWorkloads} className="secondary-button shrink-0">
+            <button
+              type="button"
+              onClick={toggleAllWorkloads}
+              className="secondary-button shrink-0"
+            >
               {allExpanded ? "Collapse all workloads" : "Expand all workloads"}
             </button>
           </div>
@@ -582,17 +761,19 @@ export function ResultsDashboard() {
                   workload={workload}
                   input={input}
                   expanded={expanded[workload.workloadId] ?? false}
-                  onToggle={(open) => setExpanded((current) => ({
-                    ...current,
-                    [workload.workloadId]: open,
-                  }))}
+                  onToggle={(open) =>
+                    setExpanded((current) => ({
+                      ...current,
+                      [workload.workloadId]: open,
+                    }))
+                  }
                 />
               );
             })}
           </div>
         </section>
 
-        <section className="mt-11" aria-labelledby="methodology-heading">
+        <section className="mt-12" aria-labelledby="methodology-heading">
           <SectionHeading
             eyebrow="Evidence and assumptions"
             heading="Methodology and limitations"
@@ -601,10 +782,15 @@ export function ResultsDashboard() {
           />
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             <DisclosureList title="Applied assumptions" items={result.assumptions} />
-            <DisclosureList title="Limitations and warnings" items={[...result.limitations, ...result.warnings]} />
-            <div className="surface rounded-2xl p-5 sm:p-6 lg:col-span-2">
-              <h3 className="font-semibold text-[#F8FAFC]">Pricing and model sources</h3>
-              <p className="mt-1 text-sm leading-6 text-[#94A3B8]">
+            <DisclosureList
+              title="Limitations and warnings"
+              items={[...result.limitations, ...result.warnings]}
+            />
+            <div className="rs-card p-5 sm:p-6 lg:col-span-2">
+              <h3 className="rs-serif text-xl font-normal text-[var(--rs-text)]">
+                Pricing and model sources
+              </h3>
+              <p className="mt-1 text-sm leading-6 text-[var(--rs-muted)]">
                 Source URLs are taken from the pricing catalogue and eligible recommendations.
               </p>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -614,7 +800,7 @@ export function ResultsDashboard() {
                       href={source}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex max-w-full items-center gap-2 break-all text-sm text-[#A5B4FC] underline decoration-[#6366F1]/50 underline-offset-4 hover:text-[#C7D2FE]"
+                      className="inline-flex max-w-full items-center gap-2 break-all text-sm text-[var(--rs-ink-blue)] underline underline-offset-4 hover:text-[var(--rs-accent)]"
                     >
                       <span>{source}</span>
                       <ExternalLink aria-hidden="true" size={13} className="shrink-0" />
@@ -622,13 +808,16 @@ export function ResultsDashboard() {
                   </li>
                 ))}
                 {sourceLinks.length === 0 && (
-                  <li className="text-sm text-[#94A3B8]">No source URLs were included in this analysis.</li>
+                  <li className="text-sm text-[var(--rs-muted)]">
+                    No source URLs were included in this analysis.
+                  </li>
                 )}
               </ul>
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#94A3B8]">
-            Estimates use workload averages and documented catalogue pricing. They are not guaranteed savings, provider quotes, or verified workload-specific model performance.
+          <p className="mt-4 text-xs leading-5 text-[var(--rs-muted)]">
+            Estimates use workload averages and documented catalogue pricing. They are not
+            guaranteed savings, provider quotes, or verified workload-specific model performance.
           </p>
         </section>
       </main>
@@ -638,19 +827,10 @@ export function ResultsDashboard() {
 
 function PageFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#080D19]">
-      <header className="border-b border-[#263247]/80 bg-[#080D19]/95">
-        <div className="mx-auto flex h-[72px] max-w-[1180px] items-center justify-between px-5 sm:px-8">
-          <Brand compact />
-          <Link
-            href="/"
-            className="text-sm font-medium text-[#94A3B8] transition-colors hover:text-[#F8FAFC]"
-          >
-            Back to home
-          </Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col rs-paper">
+      <Navbar />
       {children}
+      <Footer />
     </div>
   );
 }
@@ -667,12 +847,18 @@ function MetricCard({
   note?: string;
 }) {
   return (
-    <article className="surface min-w-0 rounded-xl p-4 sm:p-5">
-      <h2 className="text-xs font-medium uppercase leading-5 tracking-[0.08em] text-[#94A3B8]">{label}</h2>
-      <p className={`mt-3 break-words text-xl font-semibold tracking-tight sm:text-2xl ${accent ? "text-[#10B981]" : "text-[#F8FAFC]"}`}>
+    <article className="rs-card min-w-0 p-4 sm:p-5">
+      <h2 className="text-[11px] font-bold uppercase leading-5 tracking-[0.12em] text-[var(--rs-muted)]">
+        {label}
+      </h2>
+      <p
+        className={`rs-serif mt-2.5 break-words text-2xl font-normal tracking-tight sm:text-3xl ${
+          accent ? "text-[var(--rs-accent)]" : "text-[var(--rs-text)]"
+        }`}
+      >
         {value}
       </p>
-      {note && <p className="mt-2 text-[11px] leading-4 text-[#94A3B8]">{note}</p>}
+      {note && <p className="mt-2 text-xs leading-4 text-[var(--rs-muted)]">{note}</p>}
     </article>
   );
 }
@@ -690,9 +876,13 @@ function SectionHeading({
 }) {
   return (
     <div className="max-w-3xl">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#818CF8]">{eyebrow}</p>
-      <h2 id={id} className="mt-2 text-2xl font-semibold text-[#F8FAFC]">{heading}</h2>
-      <p className="mt-2 text-sm leading-6 text-[#94A3B8]">{description}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+        {eyebrow}
+      </p>
+      <h2 id={id} className="rs-serif mt-2 text-2xl font-normal text-[var(--rs-text)] sm:text-3xl">
+        {heading}
+      </h2>
+      <p className="mt-2 text-sm leading-6 text-[var(--rs-muted)]">{description}</p>
     </div>
   );
 }
@@ -709,29 +899,42 @@ function StrategyCard({
   const percentage = getContributionPercentage(strategy.monthlySavings, totalSavings);
   const relatedWarnings = getRelatedWarnings(strategy.strategy, warnings);
   return (
-    <article className="surface rounded-2xl p-5">
+    <article className="rs-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h3 className="font-semibold text-[#F8FAFC]">{strategyLabels[strategy.strategy]}</h3>
-        <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-          strategy.applied
-            ? "border-[#10B981]/30 bg-[#10B981]/10 text-[#6EE7B7]"
-            : "border-[#263247] bg-[#080D19]/60 text-[#94A3B8]"
-        }`}>
+        <h3 className="rs-serif text-lg font-normal text-[var(--rs-text)]">
+          {strategyLabels[strategy.strategy]}
+        </h3>
+        <span
+          className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+            strategy.applied
+              ? "border-[var(--rs-second)]/50 bg-[var(--rs-second)]/15 text-[var(--rs-second-ink)]"
+              : "border-[var(--rs-rule)] bg-[var(--rs-paper)] text-[var(--rs-muted)]"
+          }`}
+        >
           {strategy.applied ? "Selected" : "Not selected"}
         </span>
       </div>
-      <p className={`mt-4 text-2xl font-semibold ${strategy.monthlySavings < 0 ? "text-[#FBBF24]" : "text-[#10B981]"}`}>
+      <p
+        className={`rs-serif mt-3 text-2xl font-normal ${
+          strategy.monthlySavings < 0 ? "text-[var(--rs-warn-ink)]" : "text-[var(--rs-accent)]"
+        }`}
+      >
         {formatCurrency(strategy.monthlySavings)}
-        <span className="ml-2 text-xs font-normal text-[#94A3B8]">/ month contribution</span>
+        <span className="ml-2 font-sans text-xs font-normal text-[var(--rs-muted)]">
+          / month contribution
+        </span>
       </p>
-      <p className="mt-1 text-xs text-[#94A3B8]">
+      <p className="mt-1 text-xs text-[var(--rs-muted)]">
         {percentage === null
           ? "Contribution percentage unavailable when total savings are zero."
           : `${formatPercentage(percentage)} of total savings; signed contributions are not clamped.`}
       </p>
-      <p className="mt-4 text-sm leading-6 text-[#CBD5E1]">{strategy.explanation}</p>
+      <p className="mt-4 text-sm leading-6 text-[var(--rs-text)]/85">{strategy.explanation}</p>
       {relatedWarnings.map((warning) => (
-        <p key={warning} className="mt-3 rounded-lg border border-[#F59E0B]/20 bg-[#F59E0B]/[0.04] px-3 py-2 text-xs leading-5 text-[#FCD34D]">
+        <p
+          key={warning}
+          className="mt-3 rounded-sm border border-[var(--rs-warn-ink)]/30 bg-[var(--rs-paper)] px-3 py-2 text-xs leading-5 text-[var(--rs-warn-ink)]"
+        >
           {warning}
         </p>
       ))}
@@ -770,73 +973,106 @@ function WorkloadDetail({
   const appliedStrategies = workload.strategyBreakdown.filter((strategy) => strategy.applied);
   return (
     <details
-      className="surface overflow-hidden rounded-2xl"
+      className="rs-card overflow-hidden"
       open={expanded}
       onToggle={(event) => onToggle(event.currentTarget.open)}
     >
-      <summary className="cursor-pointer list-none p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#818CF8] sm:p-6">
+      <summary className="cursor-pointer list-none p-5 transition-colors hover:bg-[var(--rs-soft)] sm:p-6">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,0.65fr))] lg:items-center">
           <div className="min-w-0">
-            <h3 className="break-words font-semibold text-[#F8FAFC]">{workload.workloadName}</h3>
-            <p className="mt-1 break-words text-xs leading-5 text-[#94A3B8]">
-              {input.currentProvider} · {currentModel?.officialName ?? input.currentModel} · {taskLabels[input.taskType] ?? input.taskType}
+            <h3 className="rs-serif break-words text-xl font-normal text-[var(--rs-text)]">
+              {workload.workloadName}
+            </h3>
+            <p className="mt-1 break-words font-mono text-xs leading-5 text-[var(--rs-muted)]">
+              {input.currentProvider} · {currentModel?.officialName ?? input.currentModel} ·{" "}
+              {taskLabels[input.taskType] ?? input.taskType}
             </p>
           </div>
           <SummaryMetric label="Current" value={formatCurrency(workload.currentMonthlyCost)} />
-          <SummaryMetric label="Selected plan" value={formatCurrency(workload.optimizedMonthlyCost)} />
-          <SummaryMetric label="Estimated savings" value={formatCurrency(workload.monthlySavings)} accent />
+          <SummaryMetric
+            label="Selected plan"
+            value={formatCurrency(workload.optimizedMonthlyCost)}
+          />
+          <SummaryMetric
+            label="Estimated savings"
+            value={formatCurrency(workload.monthlySavings)}
+            accent
+          />
         </div>
         <span className="sr-only">{expanded ? "Collapse" : "Expand"} workload details</span>
       </summary>
-      <div className="border-t border-[#263247] px-5 py-5 sm:px-6 sm:py-6">
+      <div className="border-t border-[var(--rs-rule)] px-5 py-5 sm:px-6 sm:py-6">
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
           <div>
-            <h4 className="text-sm font-semibold text-[#F8FAFC]">Selected overall plan</h4>
-            <p className="mt-2 text-sm leading-6 text-[#CBD5E1]">{planLabels[workload.selectedPlan]}</p>
-            <p className="mt-3 text-xs leading-5 text-[#94A3B8]">
-              Task: {taskLabels[input.taskType] ?? input.taskType} · Required quality: {qualityLabels[input.qualityRequirement] ?? input.qualityRequirement} · Savings: {formatPercentage(workload.savingsPercentage)}
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+              Selected overall plan
+            </h4>
+            <p className="mt-2 text-sm font-medium leading-6 text-[var(--rs-text)]">
+              {planLabels[workload.selectedPlan]}
             </p>
-            <h5 className="mt-5 text-xs font-semibold uppercase tracking-wide text-[#94A3B8]">
+            <p className="mt-2 text-xs leading-5 text-[var(--rs-muted)]">
+              Task: {taskLabels[input.taskType] ?? input.taskType} · Required quality:{" "}
+              {qualityLabels[input.qualityRequirement] ?? input.qualityRequirement} · Savings:{" "}
+              {formatPercentage(workload.savingsPercentage)}
+            </p>
+            <h5 className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
               Selected model allocation
             </h5>
             <ul className="mt-2 space-y-2">
               {workload.selectedModels.map((model) => (
-                <li key={`${model.modelId}-${model.requestShare}`} className="rounded-lg border border-[#263247] bg-[#080D19]/55 p-3">
-                  <p className="break-words text-sm font-medium text-[#F8FAFC]">{model.provider} · {model.modelName}</p>
-                  <p className="mt-1 text-xs text-[#94A3B8]">Estimated request share: {formatPercentage(model.requestShare * 100)}</p>
+                <li
+                  key={`${model.modelId}-${model.requestShare}`}
+                  className="rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] p-3"
+                >
+                  <p className="break-words text-sm font-semibold text-[var(--rs-text)]">
+                    {model.provider} · {model.modelName}
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-[var(--rs-muted)]">
+                    Estimated request share: {formatPercentage(model.requestShare * 100)}
+                  </p>
                 </li>
               ))}
             </ul>
-            <h5 className="mt-5 text-xs font-semibold uppercase tracking-wide text-[#94A3B8]">
+            <h5 className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
               Applied strategies
             </h5>
-            <p className="mt-2 text-sm leading-6 text-[#CBD5E1]">
+            <p className="mt-2 text-sm leading-6 text-[var(--rs-text)]">
               {appliedStrategies.length > 0
                 ? appliedStrategies.map((strategy) => strategyLabels[strategy.strategy]).join(", ")
                 : "No optimization strategy was selected for this workload."}
             </p>
             <ul className="mt-3 space-y-2">
               {workload.reasoning.map((reason, index) => (
-                <li key={`${index}-${reason}`} className="text-xs leading-5 text-[#94A3B8]">{reason}</li>
+                <li key={`${index}-${reason}`} className="text-xs leading-5 text-[var(--rs-muted)]">
+                  • {reason}
+                </li>
               ))}
               {workload.warnings.map((warning, index) => (
-                <li key={`${index}-${warning}`} className="text-xs leading-5 text-[#FCD34D]">{warning}</li>
+                <li
+                  key={`${index}-${warning}`}
+                  className="text-xs font-medium leading-5 text-[var(--rs-warn-ink)]"
+                >
+                  ! {warning}
+                </li>
               ))}
             </ul>
           </div>
           <div>
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <h4 className="text-sm font-semibold text-[#F8FAFC]">Eligible model alternatives</h4>
-                <p className="mt-1 text-xs leading-5 text-[#94A3B8]">
+                <h4 className="rs-serif text-xl font-normal text-[var(--rs-text)]">
+                  Eligible model alternatives
+                </h4>
+                <p className="mt-1 text-xs leading-5 text-[var(--rs-muted)]">
                   Best model alternative is distinct from the selected overall plan.
                 </p>
               </div>
-              <span className="text-xs text-[#94A3B8]">Up to three</span>
+              <span className="font-mono text-xs text-[var(--rs-muted)]">Up to three</span>
             </div>
             {workload.recommendations.length === 0 ? (
-              <p className="mt-4 rounded-lg border border-[#263247] bg-[#080D19]/50 p-4 text-sm leading-6 text-[#94A3B8]">
-                No eligible model alternatives were returned for this workload. See the limitation and warning notes above.
+              <p className="mt-4 rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] p-4 text-sm leading-6 text-[var(--rs-muted)]">
+                No eligible model alternatives were returned for this workload. See the limitation
+                and warning notes above.
               </p>
             ) : (
               <ol className="mt-4 space-y-3">
@@ -867,8 +1103,14 @@ function SummaryMetric({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] uppercase tracking-wide text-[#94A3B8]">{label}</p>
-      <p className={`mt-1 break-words text-sm font-semibold ${accent ? "text-[#10B981]" : "text-[#F8FAFC]"}`}>
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+        {label}
+      </p>
+      <p
+        className={`mt-1 break-words font-mono text-sm font-semibold ${
+          accent ? "text-[var(--rs-accent)]" : "text-[var(--rs-text)]"
+        }`}
+      >
         {value}
       </p>
     </div>
@@ -883,44 +1125,53 @@ function RecommendationCard({
   best: boolean;
 }) {
   return (
-    <li className={`rounded-xl border p-4 ${
-      best ? "border-[#6366F1]/55 bg-[#6366F1]/[0.07]" : "border-[#263247] bg-[#080D19]/55"
-    }`}>
+    <li
+      className={`rounded-sm border p-4 ${
+        best
+          ? "border-[var(--rs-accent)]/60 bg-[var(--rs-accent)]/[0.04]"
+          : "border-[var(--rs-rule)] bg-[var(--rs-paper)]/60"
+      }`}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h5 className="break-words text-sm font-semibold text-[#F8FAFC]">
+            <h5 className="break-words text-sm font-semibold text-[var(--rs-text)]">
               {recommendation.provider} · {recommendation.modelName}
             </h5>
             {best && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#6366F1]/20 px-2 py-0.5 text-[10px] font-semibold text-[#C7D2FE]">
+              <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--rs-accent)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
                 <Check aria-hidden="true" size={11} />
-                Best model alternative
+                Best alternative
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-[#94A3B8]">
+          <p className="mt-1 text-xs text-[var(--rs-muted)]">
             Task quality: {qualityLabels[recommendation.qualityTier] ?? recommendation.qualityTier}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-sm font-semibold text-[#F8FAFC]">{formatCurrency(recommendation.estimatedMonthlyCost)} / mo</p>
-          <p className="mt-1 text-xs text-[#10B981]">
-            {formatCurrency(recommendation.monthlySavings)} estimated savings ({formatPercentage(recommendation.savingsPercentage)})
+          <p className="font-mono text-sm font-semibold text-[var(--rs-text)]">
+            {formatCurrency(recommendation.estimatedMonthlyCost)} / mo
+          </p>
+          <p className="mt-1 font-mono text-xs font-semibold text-[var(--rs-second-ink)]">
+            {formatCurrency(recommendation.monthlySavings)} est. savings (
+            {formatPercentage(recommendation.savingsPercentage)})
           </p>
         </div>
       </div>
-      <p className="mt-3 text-xs leading-5 text-[#CBD5E1]">{recommendation.reasoning}</p>
+      <p className="mt-3 text-xs leading-5 text-[var(--rs-text)]/85">{recommendation.reasoning}</p>
       {recommendation.qualityTradeoff && (
-        <p className="mt-2 text-xs leading-5 text-[#94A3B8]">
-          <span className="font-medium text-[#CBD5E1]">Trade-off: </span>
+        <p className="mt-2 text-xs leading-5 text-[var(--rs-muted)]">
+          <span className="font-semibold text-[var(--rs-text)]">Trade-off: </span>
           {recommendation.qualityTradeoff}
         </p>
       )}
       {recommendation.limitations.length > 0 && (
         <ul className="mt-2 space-y-1">
           {recommendation.limitations.map((limitation) => (
-            <li key={limitation} className="text-xs leading-5 text-[#FCD34D]">{limitation}</li>
+            <li key={limitation} className="text-xs leading-5 text-[var(--rs-warn-ink)]">
+              • {limitation}
+            </li>
           ))}
         </ul>
       )}
@@ -932,7 +1183,7 @@ function RecommendationCard({
                 href={source}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-[#A5B4FC] underline underline-offset-4 hover:text-[#C7D2FE]"
+                className="inline-flex items-center gap-1 text-xs text-[var(--rs-ink-blue)] underline underline-offset-4 hover:text-[var(--rs-accent)]"
               >
                 Pricing source
                 <ExternalLink aria-hidden="true" size={11} />
@@ -947,18 +1198,23 @@ function RecommendationCard({
 
 function DisclosureList({ title, items }: { title: string; items: string[] }) {
   return (
-    <details className="surface rounded-2xl p-5 sm:p-6" open>
-      <summary className="cursor-pointer font-semibold text-[#F8FAFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#818CF8]">
-        {title} <span className="ml-1 text-xs font-normal text-[#94A3B8]">({items.length})</span>
+    <details className="rs-card p-5 sm:p-6" open>
+      <summary className="rs-serif cursor-pointer text-xl font-normal text-[var(--rs-text)]">
+        {title}{" "}
+        <span className="ml-1 font-mono text-xs font-normal text-[var(--rs-muted)]">
+          ({items.length})
+        </span>
       </summary>
       {items.length > 0 ? (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-4 space-y-2.5">
           {items.map((item, index) => (
-            <li key={`${index}-${item}`} className="text-sm leading-6 text-[#CBD5E1]">{item}</li>
+            <li key={`${index}-${item}`} className="text-sm leading-6 text-[var(--rs-muted)]">
+              • {item}
+            </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-[#94A3B8]">No additional items were reported.</p>
+        <p className="mt-4 text-sm text-[var(--rs-muted)]">No additional items were reported.</p>
       )}
     </details>
   );

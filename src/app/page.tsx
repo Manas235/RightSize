@@ -1,6 +1,5 @@
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { CostAnalysisPreview } from "@/components/CostAnalysisPreview";
 import { Footer } from "@/components/Footer";
 import {
   Benefits,
@@ -11,44 +10,49 @@ import {
   Strategies,
 } from "@/components/LandingPageSections";
 import { Navbar } from "@/components/Navbar";
+import { DrawnPlus, HeroAuditStage, HeroBgArt } from "@/components/StudioArt";
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-hidden">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main>
-        <section className="relative mx-auto grid min-h-[690px] max-w-[1180px] items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[0.92fr_1.08fr] lg:py-24">
-          <div className="relative z-10 max-w-[580px]">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#263247] bg-[#111827]/70 px-3 py-1.5 text-xs font-medium text-[#CBD5E1]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              Evidence-based LLM cost analysis
+      <main id="main-content" className="flex-1">
+        {/* Hero — Warm drafting paper, serif headline with drawn coral +, and studio drafting arm stage */}
+        <section className="rs-paper relative overflow-hidden border-b border-[var(--rs-rule)]">
+          <HeroBgArt />
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-10 lg:px-8 lg:pt-24 lg:pb-32">
+            <div className="max-w-[540px]">
+              <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-muted)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--rs-second)]" aria-hidden="true" />
+                Evidence-based LLM cost audit · Zero sign-up
+              </p>
+              <h1 className="rs-serif mt-4 text-[clamp(40px,5.2vw,66px)] font-normal leading-[1.03] tracking-[-0.02em] text-[var(--rs-text)]">
+                Smarter models
+                <DrawnPlus />
+                lower AI costs.
+              </h1>
+              <p className="mt-5 max-w-[46ch] text-[16.5px] leading-relaxed text-[var(--rs-muted)]">
+                Compare LLM workloads, model tiers, prompt caching, batching, and routing with
+                deterministic calculations grounded in official provider pricing.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/analyze" className="rs-btn">
+                  Analyze my LLM costs
+                  <ArrowRight aria-hidden="true" size={15} />
+                </Link>
+                <a href="#how-it-works" className="rs-btn rs-btn-ghost">
+                  See how it works
+                </a>
+              </div>
+              <p className="mt-6 text-xs text-[var(--rs-muted)]">
+                Optional plain-English AI intake · Deterministic math · Shareable 30-day reports
+              </p>
             </div>
-            <h1 className="text-5xl font-semibold leading-[1.05] tracking-[-0.045em] text-[#F8FAFC] sm:text-6xl lg:text-[66px]">
-              Smarter models.
-              <span className="mt-1 block text-[#818CF8]">Lower AI costs.</span>
-            </h1>
-            <p className="mt-6 max-w-[540px] text-base leading-8 text-[#94A3B8] sm:text-lg">
-              Compare LLM workloads, model tiers and optimization strategies with transparent,
-              deterministic calculations grounded in provider pricing.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/analyze"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#5F62E8] px-5 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(99,102,241,0.22)] transition-all hover:bg-[#5659D8]"
-              >
-                Analyze my LLM costs
-                <ArrowRight aria-hidden="true" size={17} />
-              </Link>
-              <a
-                href="#how-it-works"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-[#263247] bg-[#111827]/55 px-5 text-sm font-semibold text-[#F8FAFC] transition-colors hover:border-[#94A3B8]/60 hover:bg-[#111827]"
-              >
-                <Play aria-hidden="true" size={15} fill="currentColor" />
-                See how it works
-              </a>
+
+            <div className="mx-auto w-full max-w-[640px]">
+              <HeroAuditStage />
             </div>
           </div>
-          <CostAnalysisPreview />
         </section>
 
         <ProviderStrip />

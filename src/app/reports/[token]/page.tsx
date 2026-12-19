@@ -12,9 +12,10 @@ export async function generateMetadata({
   params: Promise<{ token: string }>;
 }): Promise<Metadata> {
   const { token } = await params;
-  const appUrl = process.env.PUBLIC_APP_URL?.trim() ||
+  const appUrl =
+    process.env.PUBLIC_APP_URL?.trim() ||
     process.env.APP_ORIGIN?.trim() ||
-    "https://tokenwise.app";
+    "https://tokenwise-roan.vercel.app";
   if (!isValidPublicReportToken(token)) {
     return buildPublicReportMetadata(token, false, appUrl);
   }

@@ -65,31 +65,33 @@ export function WorkloadCard({
       : null;
 
   return (
-    <article className="rounded-2xl border border-[#263247] bg-[#111827]/75 shadow-[0_18px_50px_rgba(0,0,0,0.16)]">
-      <div className="flex items-center justify-between border-b border-[#263247] px-5 py-4 sm:px-6">
+    <article className="rs-card rs-shadow overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[var(--rs-rule)] bg-[var(--rs-paper)]/65 px-5 py-3.5 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6366F1]/12 text-xs font-semibold text-[#818CF8]">
-            {index + 1}
+          <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-[var(--rs-accent)] font-mono text-xs font-bold text-white">
+            0{index + 1}
           </span>
-          <h2 className="font-semibold text-[#F8FAFC]">Workload {index + 1}</h2>
+          <h2 className="rs-serif text-xl font-normal text-[var(--rs-text)]">
+            {line.workloadName.trim() || `Workload ${index + 1}`}
+          </h2>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onDuplicate}
-            className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm text-[#94A3B8] transition-colors hover:bg-[#263247]/50 hover:text-[#F8FAFC]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--rs-muted)] transition-colors hover:bg-[var(--rs-soft)] hover:text-[var(--rs-text)]"
             aria-label={`Duplicate workload ${index + 1}`}
           >
-            <Copy aria-hidden="true" size={15} />
+            <Copy aria-hidden="true" size={14} />
             <span className="hidden sm:inline">Duplicate</span>
           </button>
           <button
             type="button"
             onClick={onRemove}
-            className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm text-[#94A3B8] transition-colors hover:bg-[#EF4444]/10 hover:text-[#FCA5A5]"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-sm px-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--rs-muted)] transition-colors hover:bg-[#dc2626]/10 hover:text-[var(--rs-danger-ink)]"
             aria-label={`Remove workload ${index + 1}`}
           >
-            <Trash2 aria-hidden="true" size={15} />
+            <Trash2 aria-hidden="true" size={14} />
             <span className="hidden sm:inline">Remove</span>
           </button>
         </div>
@@ -102,6 +104,7 @@ export function WorkloadCard({
             type="text"
             value={line.workloadName}
             maxLength={120}
+            aria-invalid={Boolean(errors.workloadName)}
             onChange={(event) => updateField("workloadName", event.target.value)}
             className="form-control"
             placeholder="e.g. Ticket classification"
@@ -112,13 +115,16 @@ export function WorkloadCard({
           <select
             id={fieldId("provider")}
             value={line.currentProvider}
+            aria-invalid={Boolean(errors.currentProvider)}
             onChange={(event) =>
               updateProvider(event.target.value as WorkloadLine["currentProvider"])
             }
             className="form-control"
           >
             {modelsCatalogue.providers.map((provider) => (
-              <option key={provider} value={provider}>{provider}</option>
+              <option key={provider} value={provider}>
+                {provider}
+              </option>
             ))}
           </select>
         </Field>
@@ -127,6 +133,7 @@ export function WorkloadCard({
           <select
             id={fieldId("model")}
             value={line.currentModel}
+            aria-invalid={Boolean(errors.currentModel)}
             onChange={(event) => updateField("currentModel", event.target.value)}
             className="form-control"
           >
@@ -138,9 +145,9 @@ export function WorkloadCard({
             ))}
           </select>
           {selectedModel && (
-            <p className="mt-2 text-xs leading-5 text-[#94A3B8]">
-              ${selectedModel.pricing.inputPerMillion}/M input · ${selectedModel.pricing.outputPerMillion}/M output
-              <span className="ml-2 rounded border border-[#263247] px-1.5 py-0.5 uppercase">
+            <p className="mt-2 font-mono text-xs leading-5 text-[var(--rs-muted)]">
+              ${selectedModel.pricing.inputPerMillion}/M in · ${selectedModel.pricing.outputPerMillion}/M out
+              <span className="ml-2 rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] px-1.5 py-0.5 text-[10px] uppercase">
                 {selectedModel.lifecycle}
               </span>
             </p>
@@ -157,11 +164,14 @@ export function WorkloadCard({
           <select
             id={fieldId("task-type")}
             value={line.taskType}
+            aria-invalid={Boolean(errors.taskType)}
             onChange={(event) => updateField("taskType", event.target.value as WorkloadLine["taskType"])}
             className="form-control"
           >
             {taskOptions.map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
+              <option key={value} value={value}>
+                {label}
+              </option>
             ))}
           </select>
         </Field>
@@ -174,12 +184,19 @@ export function WorkloadCard({
             max={1_000_000_000}
             step={1}
             value={line.monthlyRequests}
+            aria-invalid={Boolean(errors.monthlyRequests)}
             onChange={(event) => updateField("monthlyRequests", Number(event.target.value))}
             className="form-control"
           />
         </Field>
 
-        <Field id={fieldId("average-input")} label="Average input tokens / request" required helper="0–10,000,000 tokens." error={errors.averageInputTokens}>
+        <Field
+          id={fieldId("average-input")}
+          label="Average input tokens / request"
+          required
+          helper="0–10,000,000 tokens."
+          error={errors.averageInputTokens}
+        >
           <input
             id={fieldId("average-input")}
             type="number"
@@ -187,13 +204,20 @@ export function WorkloadCard({
             max={10_000_000}
             step={1}
             value={line.averageInputTokens}
+            aria-invalid={Boolean(errors.averageInputTokens)}
             onChange={(event) => updateField("averageInputTokens", Number(event.target.value))}
             className="form-control"
           />
-          {inputWarning && <p className="mt-2 text-xs text-[#F59E0B]">{inputWarning}</p>}
+          {inputWarning && <p className="mt-2 text-xs font-medium text-[var(--rs-warn-ink)]">{inputWarning}</p>}
         </Field>
 
-        <Field id={fieldId("average-output")} label="Average output tokens / request" required helper="0–10,000,000 tokens." error={errors.averageOutputTokens}>
+        <Field
+          id={fieldId("average-output")}
+          label="Average output tokens / request"
+          required
+          helper="0–10,000,000 tokens."
+          error={errors.averageOutputTokens}
+        >
           <input
             id={fieldId("average-output")}
             type="number"
@@ -201,17 +225,21 @@ export function WorkloadCard({
             max={10_000_000}
             step={1}
             value={line.averageOutputTokens}
+            aria-invalid={Boolean(errors.averageOutputTokens)}
             onChange={(event) => updateField("averageOutputTokens", Number(event.target.value))}
             className="form-control"
           />
-          {outputWarning && <p className="mt-2 text-xs text-[#F59E0B]">{outputWarning}</p>}
+          {outputWarning && <p className="mt-2 text-xs font-medium text-[var(--rs-warn-ink)]">{outputWarning}</p>}
         </Field>
 
         <Field id={fieldId("quality")} label="Quality requirement" required error={errors.qualityRequirement}>
           <select
             id={fieldId("quality")}
             value={line.qualityRequirement}
-            onChange={(event) => updateField("qualityRequirement", event.target.value as WorkloadLine["qualityRequirement"])}
+            aria-invalid={Boolean(errors.qualityRequirement)}
+            onChange={(event) =>
+              updateField("qualityRequirement", event.target.value as WorkloadLine["qualityRequirement"])
+            }
             className="form-control"
           >
             <option value="frontier">Must stay frontier</option>
@@ -220,7 +248,13 @@ export function WorkloadCard({
           </select>
         </Field>
 
-        <Field id={fieldId("repeated-prefix")} label="Repeated prompt prefix" required helper="A workload estimate from 0–100%; not assumed to equal cache hit rate." error={errors.repeatedPromptPrefixPercentage}>
+        <Field
+          id={fieldId("repeated-prefix")}
+          label="Repeated prompt prefix"
+          required
+          helper="A workload estimate from 0–100%; not assumed to equal cache hit rate."
+          error={errors.repeatedPromptPrefixPercentage}
+        >
           <div className="relative">
             <input
               id={fieldId("repeated-prefix")}
@@ -229,14 +263,25 @@ export function WorkloadCard({
               max={100}
               step={1}
               value={line.repeatedPromptPrefixPercentage}
-              onChange={(event) => updateField("repeatedPromptPrefixPercentage", Number(event.target.value))}
+              aria-invalid={Boolean(errors.repeatedPromptPrefixPercentage)}
+              onChange={(event) =>
+                updateField("repeatedPromptPrefixPercentage", Number(event.target.value))
+              }
               className="form-control pr-10"
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#94A3B8]">%</span>
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-sm text-[var(--rs-muted)]">
+              %
+            </span>
           </div>
         </Field>
 
-        <Field id={fieldId("batchable-requests")} label="Batchable requests" required helper="Requests that may tolerate asynchronous batch processing, 0–100%." error={errors.batchableRequestPercentage}>
+        <Field
+          id={fieldId("batchable-requests")}
+          label="Batchable requests"
+          required
+          helper="Requests that may tolerate asynchronous batch processing, 0–100%."
+          error={errors.batchableRequestPercentage}
+        >
           <div className="relative">
             <input
               id={fieldId("batchable-requests")}
@@ -245,10 +290,15 @@ export function WorkloadCard({
               max={100}
               step={1}
               value={line.batchableRequestPercentage}
-              onChange={(event) => updateField("batchableRequestPercentage", Number(event.target.value))}
+              aria-invalid={Boolean(errors.batchableRequestPercentage)}
+              onChange={(event) =>
+                updateField("batchableRequestPercentage", Number(event.target.value))
+              }
               className="form-control pr-10"
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#94A3B8]">%</span>
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-sm text-[var(--rs-muted)]">
+              %
+            </span>
           </div>
         </Field>
       </div>
@@ -273,13 +323,23 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-[#CBD5E1]">
-        {label}
-        {required && <span className="ml-1 text-[#F59E0B]" aria-label="required">*</span>}
+      <label htmlFor={id} className="rs-label">
+        <span>
+          {label}
+          {required && (
+            <span className="ml-1 text-[var(--rs-accent)]" aria-label="required">
+              *
+            </span>
+          )}
+        </span>
       </label>
       {children}
-      {helper && <p className="mt-2 text-xs leading-5 text-[#94A3B8]">{helper}</p>}
-      {error && <p className="mt-2 text-xs font-medium text-[#FCA5A5]" role="alert">{error}</p>}
+      {helper && <p className="mt-1.5 text-xs leading-5 text-[var(--rs-muted)]">{helper}</p>}
+      {error && (
+        <p className="mt-1.5 text-xs font-medium text-[var(--rs-danger-ink)]" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

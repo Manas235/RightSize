@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import modelsCatalogue from "@/data/models.json";
 import { workloadIntakeSuggestionSchema } from "@/lib/workload-intake-schema";
@@ -25,6 +26,7 @@ const taskOptions = [
   ["rag-question-answering", "RAG and question answering"],
   ["agentic-multi-step", "Agentic and multi-step tasks"],
 ] as const;
+
 type NumericDraftKey =
   | "monthlyRequests"
   | "averageInputTokens"
@@ -52,37 +54,42 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
       });
       const payload: unknown = await response.json();
       if (!response.ok) {
-        const message = typeof payload === "object" && payload !== null &&
-          "error" in payload && typeof payload.error === "string"
-          ? payload.error
-          : "The workload description could not be interpreted.";
+        const message =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "The workload description could not be interpreted.";
         throw new Error(message);
       }
 
-      const suggestion = typeof payload === "object" && payload !== null &&
-        "suggestion" in payload
-        ? workloadIntakeSuggestionSchema.safeParse(payload.suggestion)
-        : null;
+      const suggestion =
+        typeof payload === "object" && payload !== null && "suggestion" in payload
+          ? workloadIntakeSuggestionSchema.safeParse(payload.suggestion)
+          : null;
       if (!suggestion?.success) {
         throw new Error("The server returned an invalid workload suggestion.");
       }
       setDraft(suggestion.data);
     } catch (requestError) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : "Workload intake could not be completed.");
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Workload intake could not be completed.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   function updateDraft<Key extends keyof Draft>(key: Key, value: Draft[Key]) {
-    setDraft((current) => current ? { ...current, [key]: value } : current);
+    setDraft((current) => (current ? { ...current, [key]: value } : current));
   }
 
   function updateNumber(key: NumericDraftKey, raw: string) {
     const value = raw === "" ? null : Number(raw);
-    setDraft((current) => current ? { ...current, [key]: value } : current);
+    setDraft((current) => (current ? { ...current, [key]: value } : current));
   }
 
   function handleAdd() {
@@ -105,7 +112,9 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
       draft.repeatedPromptPrefixPercentage === null ||
       draft.batchableRequestPercentage === null
     ) {
-      setError("Complete every required field, including values the description did not specify, before adding this workload.");
+      setError(
+        "Complete every required field, including values the description did not specify, before adding this workload.",
+      );
       return;
     }
 
@@ -123,7 +132,9 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
       batchableRequestPercentage: draft.batchableRequestPercentage,
     });
     if (!candidate.success) {
-      setError("One or more values are outside the workload form's supported range. Review the fields and try again.");
+      setError(
+        "One or more values are outside the workload form's supported range. Review the fields and try again.",
+      );
       return;
     }
     onAdd(candidate.data);
@@ -135,12 +146,17 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
 
   const models = modelsCatalogue.models.filter(
     (model) =>
-      model.provider === draft?.currentProvider &&
-      model.lifecycle === "production",
+      model.provider === draft?.currentProvider && model.lifecycle === "production",
   );
-  const complete = draft !== null &&
-    Boolean(draft.workloadName && draft.currentProvider && draft.currentModel &&
-      draft.taskType && draft.qualityRequirement) &&
+  const complete =
+    draft !== null &&
+    Boolean(
+      draft.workloadName &&
+        draft.currentProvider &&
+        draft.currentModel &&
+        draft.taskType &&
+        draft.qualityRequirement,
+    ) &&
     draft.monthlyRequests !== null &&
     draft.averageInputTokens !== null &&
     draft.averageOutputTokens !== null &&
@@ -148,14 +164,22 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
     draft.batchableRequestPercentage !== null;
 
   return (
-    <section className="mt-7 surface rounded-2xl p-5 sm:p-6" aria-labelledby="intake-heading">
+    <section
+      className="rs-card mt-7 p-5 sm:p-6"
+      aria-labelledby="intake-heading"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 id="intake-heading" className="font-semibold text-[#F8FAFC]">
-            Describe a workload
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--rs-accent)]">
+            <Sparkles aria-hidden="true" size={13} />
+            Optional plain-English AI intake
+          </p>
+          <h2 id="intake-heading" className="rs-serif mt-1 text-2xl font-normal text-[var(--rs-text)]">
+            Describe a workload in plain English
           </h2>
-          <p className="mt-1 text-sm leading-6 text-[#94A3B8]">
-            Gemini can draft fields from your description. You review and confirm every value before it enters the analysis.
+          <p className="mt-1 text-sm leading-6 text-[var(--rs-muted)]">
+            Google Gemini drafts structured fields from your text. You review and confirm every
+            value before it enters the deterministic engine.
           </p>
         </div>
         <button
@@ -170,10 +194,14 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
       </div>
 
       {open && (
-        <div id="workload-intake" className="mt-5 border-t border-[#263247] pt-5">
+        <div id="workload-intake" className="mt-5 border-t border-[var(--rs-rule)] pt-5">
           <form onSubmit={handleSuggest} className="space-y-4">
-            <label htmlFor="workload-description" className="block text-sm font-medium text-[#CBD5E1]">
-              Describe the workload; include exact monthly request, token and percentage values where known.
+            <label
+              htmlFor="workload-description"
+              className="block text-sm font-medium text-[var(--rs-text)]"
+            >
+              Describe the workload; include exact monthly requests, token averages, and
+              percentage values where known.
             </label>
             <textarea
               id="workload-description"
@@ -185,95 +213,132 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
               className="form-control min-h-28 resize-y"
               placeholder="Example: We process 12,000 support messages per month using GPT-6 Luna. Average 700 input and 180 output tokens per request. Around 20% have a repeated prefix; 10% can run asynchronously in batch. Quality can be good-enough."
             />
-            <p className="text-xs text-[#64748B]">
-              The description is sent to Google Gemini for extraction. Avoid including names, credentials or sensitive customer data.
+            <p className="text-xs text-[var(--rs-muted)]">
+              Sent to Google Gemini for field extraction only (capped at $5/day globally). Avoid
+              including customer names, credentials, or sensitive data.
             </p>
-            <button type="submit" disabled={busy || description.trim().length < 10} className="primary-button disabled:cursor-not-allowed disabled:opacity-50">
+            <button
+              type="submit"
+              disabled={busy || description.trim().length < 10}
+              className="primary-button"
+            >
               {busy ? "Extracting workload fields…" : "Draft fields with Gemini"}
             </button>
           </form>
 
           {error && (
-            <p className="mt-4 rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/[0.06] px-4 py-3 text-sm text-[#FCA5A5]" role="alert">
+            <p
+              className="mt-4 rounded-md border border-[#dc2626]/35 bg-[#dc2626]/[0.07] px-4 py-3 text-sm text-[var(--rs-danger-ink)]"
+              role="alert"
+            >
               {error}
             </p>
           )}
 
           {draft && (
-            <div className="mt-6 border-t border-[#263247] pt-5">
-              <h3 className="font-semibold text-[#F8FAFC]">Review and complete the draft</h3>
-              <p className="mt-1 text-sm leading-6 text-[#94A3B8]">
-                Blank values were not stated or could not be verified. No costs are calculated by Gemini.
-              </p>
+            <div className="mt-6 border-t border-[var(--rs-rule)] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="rs-serif text-xl font-normal text-[var(--rs-text)]">
+                    Review and complete the AI draft
+                  </h3>
+                  <p className="mt-1 text-sm leading-6 text-[var(--rs-muted)]">
+                    Blank values were not stated or could not be verified. No costs are calculated
+                    by Gemini.
+                  </p>
+                </div>
+                <span className="rounded-sm border border-[var(--rs-rule)] bg-[var(--rs-paper)] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-[var(--rs-muted)]">
+                  AI-drafted · confirm values
+                </span>
+              </div>
+
               {draft.notes.length > 0 && (
-                <ul className="mt-3 space-y-1 text-sm text-[#FCD34D]" aria-label="Intake notes">
-                  {draft.notes.map((note) => <li key={note}>• {note}</li>)}
+                <ul
+                  className="mt-3 space-y-1 rounded-md border border-[var(--rs-warn-ink)]/30 bg-[var(--rs-paper)] p-3 text-sm text-[var(--rs-warn-ink)]"
+                  aria-label="Intake notes"
+                >
+                  {draft.notes.map((note) => (
+                    <li key={note}>• {note}</li>
+                  ))}
                 </ul>
               )}
+
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <DraftTextField
                   label="Workload name"
                   value={draft.workloadName ?? ""}
                   onChange={(value) => updateDraft("workloadName", value || null)}
                 />
-                <label className="block text-sm font-medium text-[#CBD5E1]">
-                  Provider
+                <label className="block">
+                  <span className="rs-label">Provider</span>
                   <select
                     value={draft.currentProvider ?? ""}
-                    onChange={(event) => setDraft((current) => current ? {
-                      ...current,
-                      currentProvider: providerSchema.safeParse(event.target.value).success
-                        ? providerSchema.parse(event.target.value)
-                        : null,
-                      currentModel: null,
-                    } : current)}
-                    className="form-control mt-2"
+                    onChange={(event) =>
+                      setDraft((current) =>
+                        current
+                          ? {
+                              ...current,
+                              currentProvider: providerSchema.safeParse(event.target.value).success
+                                ? providerSchema.parse(event.target.value)
+                                : null,
+                              currentModel: null,
+                            }
+                          : current,
+                      )
+                    }
+                    className="form-control"
                   >
                     <option value="">Select a provider</option>
                     {modelsCatalogue.providers.map((provider) => (
-                      <option key={provider} value={provider}>{provider}</option>
+                      <option key={provider} value={provider}>
+                        {provider}
+                      </option>
                     ))}
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-[#CBD5E1]">
-                  Production model
+                <label className="block">
+                  <span className="rs-label">Production model</span>
                   <select
                     value={draft.currentModel ?? ""}
                     onChange={(event) => updateDraft("currentModel", event.target.value || null)}
-                    className="form-control mt-2"
+                    className="form-control"
                     disabled={!draft.currentProvider}
                   >
                     <option value="">Select a production model</option>
                     {models.map((model) => (
-                      <option key={model.id} value={model.id}>{model.officialName}</option>
+                      <option key={model.id} value={model.id}>
+                        {model.officialName}
+                      </option>
                     ))}
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-[#CBD5E1]">
-                  Task type
+                <label className="block">
+                  <span className="rs-label">Task type</span>
                   <select
                     value={draft.taskType ?? ""}
                     onChange={(event) => {
                       const parsed = taskTypeSchema.safeParse(event.target.value);
                       updateDraft("taskType", parsed.success ? parsed.data : null);
                     }}
-                    className="form-control mt-2"
+                    className="form-control"
                   >
                     <option value="">Select a task type</option>
                     {taskOptions.map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
                     ))}
                   </select>
                 </label>
-                <label className="block text-sm font-medium text-[#CBD5E1]">
-                  Quality requirement
+                <label className="block">
+                  <span className="rs-label">Quality requirement</span>
                   <select
                     value={draft.qualityRequirement ?? ""}
                     onChange={(event) => {
                       const parsed = qualityRequirementSchema.safeParse(event.target.value);
                       updateDraft("qualityRequirement", parsed.success ? parsed.data : null);
                     }}
-                    className="form-control mt-2"
+                    className="form-control"
                   >
                     <option value="">Select a quality requirement</option>
                     <option value="frontier">Must stay frontier</option>
@@ -281,17 +346,42 @@ export function WorkloadIntake({ onAdd }: WorkloadIntakeProps) {
                     <option value="cheapest-that-works">Cheapest that works</option>
                   </select>
                 </label>
-                <DraftNumberField label="Monthly requests" value={draft.monthlyRequests} max={1_000_000_000} onChange={(value) => updateNumber("monthlyRequests", value)} />
-                <DraftNumberField label="Average input tokens / request" value={draft.averageInputTokens} max={10_000_000} onChange={(value) => updateNumber("averageInputTokens", value)} />
-                <DraftNumberField label="Average output tokens / request" value={draft.averageOutputTokens} max={10_000_000} onChange={(value) => updateNumber("averageOutputTokens", value)} />
-                <DraftNumberField label="Repeated prompt prefix (%)" value={draft.repeatedPromptPrefixPercentage} max={100} onChange={(value) => updateNumber("repeatedPromptPrefixPercentage", value)} />
-                <DraftNumberField label="Batchable requests (%)" value={draft.batchableRequestPercentage} max={100} onChange={(value) => updateNumber("batchableRequestPercentage", value)} />
+                <DraftNumberField
+                  label="Monthly requests"
+                  value={draft.monthlyRequests}
+                  max={1_000_000_000}
+                  onChange={(value) => updateNumber("monthlyRequests", value)}
+                />
+                <DraftNumberField
+                  label="Average input tokens / request"
+                  value={draft.averageInputTokens}
+                  max={10_000_000}
+                  onChange={(value) => updateNumber("averageInputTokens", value)}
+                />
+                <DraftNumberField
+                  label="Average output tokens / request"
+                  value={draft.averageOutputTokens}
+                  max={10_000_000}
+                  onChange={(value) => updateNumber("averageOutputTokens", value)}
+                />
+                <DraftNumberField
+                  label="Repeated prompt prefix (%)"
+                  value={draft.repeatedPromptPrefixPercentage}
+                  max={100}
+                  onChange={(value) => updateNumber("repeatedPromptPrefixPercentage", value)}
+                />
+                <DraftNumberField
+                  label="Batchable requests (%)"
+                  value={draft.batchableRequestPercentage}
+                  max={100}
+                  onChange={(value) => updateNumber("batchableRequestPercentage", value)}
+                />
               </div>
               <button
                 type="button"
                 onClick={handleAdd}
                 disabled={!complete}
-                className="primary-button mt-5 disabled:cursor-not-allowed disabled:opacity-50"
+                className="primary-button mt-5"
               >
                 Add reviewed workload
               </button>
@@ -313,14 +403,14 @@ function DraftTextField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="block text-sm font-medium text-[#CBD5E1]">
-      {label}
+    <label className="block">
+      <span className="rs-label">{label}</span>
       <input
         type="text"
         maxLength={120}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="form-control mt-2"
+        className="form-control"
       />
     </label>
   );
@@ -338,8 +428,8 @@ function DraftNumberField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="block text-sm font-medium text-[#CBD5E1]">
-      {label}
+    <label className="block">
+      <span className="rs-label">{label}</span>
       <input
         type="number"
         min={0}
@@ -347,7 +437,7 @@ function DraftNumberField({
         step={1}
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
-        className="form-control mt-2"
+        className="form-control"
       />
     </label>
   );

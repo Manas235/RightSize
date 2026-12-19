@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 type BrandProps = {
@@ -9,17 +8,16 @@ export function Brand({ compact = false }: BrandProps) {
   return (
     <Link
       href="/"
-      className="inline-flex items-center gap-2.5 rounded-md text-[#F8FAFC]"
+      className="inline-flex items-baseline gap-2 rounded-sm text-[var(--rs-text)]"
       aria-label="TokenWise home"
     >
-      <Image
-        src="/tokenwise-mark.svg"
-        alt=""
-        width={compact ? 32 : 36}
-        height={compact ? 32 : 36}
-        priority
-      />
-      <span className="text-lg font-semibold tracking-tight">TokenWise</span>
+      <span className={`rs-serif italic tracking-tight ${compact ? "text-[24px]" : "text-[28px]"}`}>
+        tokenwise
+      </span>
+      <span className="h-1.5 w-1.5 rounded-full bg-[var(--rs-accent)]" aria-hidden="true" />
+      <span className="hidden text-xs font-medium text-[var(--rs-muted)] sm:inline">
+        LLM cost studio
+      </span>
     </Link>
   );
 }
