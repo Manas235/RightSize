@@ -1,21 +1,66 @@
 import { Calculator } from "@/components/Calculator";
+import { HeroFinOpsVisual } from "@/components/HeroFinOpsVisual";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { DrawnPlus, HeroAuditStage, HeroBgArt, StepLineArt } from "@/components/StudioArt";
 import { CATALOG_VERSION, MODELS } from "@/lib/catalog/models";
-import { PROVIDER_IDS } from "@/lib/catalog/providers";
+import { PROVIDERS, PROVIDER_IDS } from "@/lib/catalog/providers";
+
+const PROVIDER_SUMMARY = PROVIDER_IDS.map((id) => {
+  const list = MODELS.filter((m) => m.provider === id);
+  const minInput = Math.min(...list.map((m) => m.standard.input));
+  return {
+    id,
+    name: PROVIDERS[id].name,
+    count: list.length,
+    minInput: minInput < 1 ? `$${minInput.toFixed(2)}` : `$${minInput.toFixed(0)}`,
+  };
+});
+
+const LEVER_CARDS = [
+  {
+    step: "01",
+    tag: "Biggest win first",
+    title: "Model right-sizing",
+    body: "Match each workload to the cheapest production model that clears your Artificial Analysis Intelligence Index quality floor for that task type.",
+    rule: "Re-prices every token before any other lever runs.",
+  },
+  {
+    step: "02",
+    tag: "10–30% easy traffic",
+    title: "Intelligent routing",
+    body: "Split predictable, simple queries to a fast small tier while routing complex edge cases to your chosen anchor model.",
+    rule: "Assumed task split is disclosed explicitly on every report.",
+  },
+  {
+    step: "03",
+    tag: "Up to 50% off",
+    title: "Batch & off-peak API",
+    body: "Apply real provider batch pricing (or DeepSeek off-peak windows) strictly to the traffic share that can wait up to 24 hours.",
+    rule: "Never claimed for real-time interactive chat traffic.",
+  },
+  {
+    step: "04",
+    tag: "Up to 90% read cut",
+    title: "Prompt caching",
+    body: "Price repeated system prompts and shared RAG context using each provider's real cache read/write rates — never stacked onto batched calls.",
+    rule: "Automatic caching already on OpenAI/Gemini isn't double-counted.",
+  },
+];
 
 const STEPS = [
   {
+    num: "01",
     title: "Describe or enter",
-    text: "Write a plain-English sentence or fill in your workloads. Every AI guess is badged for you to check before any math runs.",
+    text: "Type a plain-English description of your stack or fill in the workload sheet directly. Every AI-estimated field is badged as an AI guess for you to review.",
   },
   {
-    title: "Levers run in order",
-    text: "Model switch, routing, batch API, and prompt caching apply sequentially on what the prior step left — zero double-counting.",
+    num: "02",
+    title: "Audit every lever",
+    text: "Our deterministic TypeScript engine runs all 4 levers sequentially against 21 official provider price sheets — zero LLM guesswork in the math.",
   },
   {
-    title: "Share the receipt",
-    text: "Get a public link with a dynamic Open Graph savings card. Contact details are stripped automatically.",
+    num: "03",
+    title: "Share with your team",
+    text: "Generate a clean shareable report URL with a dynamic Open Graph savings card for Slack, finance, or engineering review. Contact info is never exposed publicly.",
   },
 ];
 
@@ -28,7 +73,7 @@ const MOCKED_STORIES = [
   },
   {
     quote:
-      "The torn-edge audit receipt and lever waterfall was the first time our finance lead understood where the LLM API bill actually goes.",
+      "The lever waterfall and audit receipt were the first time our finance lead understood where the LLM API bill actually goes.",
     name: "CTO",
     role: "Seed-stage legal-tech company (Mocked)",
   },
@@ -69,94 +114,219 @@ export default function Home() {
       <SiteHeader />
 
       <main id="main-content" className="flex-1">
-        {/* ---------- Studio Hero Band (Warm Drafting Paper) ---------- */}
-        <section className="rs-paper relative overflow-clip border-b border-[var(--rs-rule)]">
-          <HeroBgArt />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:px-8 lg:py-20">
+        {/* ---------- Relevant LLM Cost Hero Band ---------- */}
+        <section className="rs-paper-grid relative overflow-clip border-b border-[var(--rs-rule)]">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-24 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10 lg:px-8 lg:pt-20 lg:pb-24">
             <div className="relative z-10">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
-                LLM Cost Optimizer · Zero Sign-Up
+              <p className="rs-anim-up inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+                <span className="rs-pulse-dot h-2 w-2 rounded-full bg-[var(--rs-second)]" aria-hidden="true" />
+                Free LLM Cost Audit · Zero Login Required
               </p>
-              <h1 className="rs-serif mt-3 text-[clamp(42px,5.6vw,78px)] leading-[1.02] tracking-[-0.025em] text-[var(--rs-text)]">
-                <span className="block">Same quality.</span>
-                <span className="block">
-                  Priced <DrawnPlus /> cut.
-                </span>
+
+              <h1 className="rs-serif rs-anim-up rs-delay-1 mt-4 text-[clamp(38px,4.9vw,64px)] leading-[1.03] tracking-[-0.025em] text-[var(--rs-text)]">
+                Find the cheaper model that does the{" "}
+                <span className="italic text-[var(--rs-accent)]">same job.</span>
               </h1>
-              <div className="mt-7 flex flex-wrap items-center gap-4">
+
+              <p className="rs-anim-up rs-delay-2 mt-5 max-w-[48ch] text-[16px] leading-[1.7] text-[var(--rs-muted)]">
+                Tell us what your LLM workloads do. We price them across {MODELS.length} verified
+                models from {PROVIDER_IDS.length} providers, keep only those that clear your quality
+                bar, and show every saving without double-counting.
+              </p>
+
+              <div className="rs-anim-up rs-delay-3 mt-8 flex flex-wrap items-center gap-3">
                 <a href="#calculator" className="rs-btn">
                   Calculate my savings
                 </a>
-                <svg
-                  width={56}
-                  height={32}
-                  viewBox="0 0 58 34"
-                  aria-hidden="true"
-                  className="rs-line-art hidden sm:block"
-                >
-                  <path d="M54 28C42 30 22 26 12 12" />
-                  <path d="M8 20L11 10L20 13" />
-                </svg>
+                <a href="#levers" className="rs-btn rs-btn-ghost">
+                  See the 4 levers
+                </a>
               </div>
-              <p className="mt-5 max-w-[44ch] text-[15.5px] leading-[1.7] text-[var(--rs-muted)]">
-                {MODELS.length} models across {PROVIDER_IDS.length} providers, priced from official public pages.
-                <br />
-                Model switch, routing, batching, and caching — audited with zero double-counting.
-              </p>
+
+              {/* Crisp Proof Bar */}
+              <dl className="rs-anim-up rs-delay-3 mt-9 grid grid-cols-2 gap-4 border-t border-[var(--rs-rule)] pt-6 sm:grid-cols-4">
+                <div>
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+                    Catalogue
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[var(--rs-text)]">{MODELS.length} models</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+                    Providers
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[var(--rs-text)]">{PROVIDER_IDS.length} live</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+                    Math engine
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[var(--rs-text)]">100% code</dd>
+                </div>
+                <div>
+                  <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--rs-muted)]">
+                    Sign-up
+                  </dt>
+                  <dd className="rs-serif mt-1 text-2xl text-[var(--rs-text)]">None</dd>
+                </div>
+              </dl>
             </div>
 
-            <div className="relative z-10 lg:-mr-6">
-              <HeroAuditStage />
+            <div className="relative z-10 pb-2 sm:pb-6">
+              <HeroFinOpsVisual />
             </div>
           </div>
         </section>
 
-        {/* ---------- Calculator & Audited Receipt Band (Crisp White Surface) ---------- */}
-        <section id="calculator" aria-label="LLM cost calculator" className="rs-surface scroll-mt-20 py-14 sm:py-20">
+        {/* ---------- Live Multi-Provider Price Coverage Strip ---------- */}
+        <section
+          aria-label="Supported LLM providers and verified starting prices"
+          className="rs-surface border-b border-[var(--rs-rule)] py-7"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-muted)]">
+                Official public list prices across {PROVIDER_IDS.length} providers
+              </p>
+              <span className="font-mono text-[11px] text-[var(--rs-muted)]">
+                Catalogue verified {CATALOG_VERSION}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+              {PROVIDER_SUMMARY.map((p) => (
+                <a
+                  key={p.id}
+                  href="#calculator"
+                  className="rs-card rs-card-lift flex flex-col justify-between px-3.5 py-3"
+                >
+                  <span className="text-sm font-semibold text-[var(--rs-text)]">{p.name}</span>
+                  <span className="mt-1 font-mono text-[11px] text-[var(--rs-muted)]">
+                    {p.count} models · from {p.minInput}/1M
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 4 Sequential Cost Levers Band ---------- */}
+        <section
+          id="levers"
+          aria-labelledby="levers-heading"
+          className="rs-paper scroll-mt-20 border-b border-[var(--rs-rule)] py-16 sm:py-20"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+                  Deterministic Lever Order
+                </p>
+                <h2
+                  id="levers-heading"
+                  className="rs-serif mt-2 text-[clamp(30px,3.8vw,48px)] leading-[1.06] text-[var(--rs-text)]"
+                >
+                  Four levers in strict sequence. Zero double-counting.
+                </h2>
+              </div>
+              <p className="max-w-[44ch] text-sm leading-relaxed text-[var(--rs-muted)]">
+                Each lever is measured strictly on what the previous step left behind — so caching
+                savings on a model you just replaced are never counted twice.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {LEVER_CARDS.map((card) => (
+                <article
+                  key={card.step}
+                  className="rs-card rs-card-lift flex flex-col justify-between p-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold tracking-widest text-[var(--rs-accent)]">
+                        LEVER {card.step}
+                      </span>
+                      <span className="rounded-[2px] bg-[var(--rs-paper)] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--rs-muted)]">
+                        {card.tag}
+                      </span>
+                    </div>
+                    <h3 className="rs-serif mt-4 text-2xl text-[var(--rs-text)]">{card.title}</h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--rs-muted)]">
+                      {card.body}
+                    </p>
+                  </div>
+                  <p className="mt-5 border-t border-[var(--rs-rule)] pt-3 font-mono text-[11px] text-[var(--rs-text)]/80">
+                    {card.rule}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            {/* Standalone Meterline Strip */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-[var(--rs-rule)] bg-[var(--rs-card)] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="rounded-[2px] bg-[var(--rs-second)]/20 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--rs-text)]">
+                  + Meterline 20%
+                </span>
+                <p className="text-sm text-[var(--rs-muted)]">
+                  Shown separately on top of your optimized DIY bill as an assumed committed-capacity
+                  discount — only surfaced for a call when savings exceed $1,000/month.
+                </p>
+              </div>
+              <a
+                href="#calculator"
+                className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[var(--rs-accent)] underline underline-offset-4 hover:opacity-80"
+              >
+                Try with your traffic →
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- Interactive Calculator & Audited Receipt Band ---------- */}
+        <section
+          id="calculator"
+          aria-label="LLM cost calculator"
+          className="rs-surface scroll-mt-20 py-14 sm:py-20"
+        >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <Calculator />
           </div>
         </section>
 
-        {/* ---------- How It Works Band (Warm Paper + Dashed Flight Path) ---------- */}
+        {/* ---------- How It Works Band ---------- */}
         <section
           id="how-it-works"
           aria-labelledby="how-heading"
-          className="rs-paper scroll-mt-20 border-t border-[var(--rs-rule)] py-16 sm:py-24"
+          className="rs-paper scroll-mt-20 border-t border-[var(--rs-rule)] py-16 sm:py-22"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-end gap-4 md:grid-cols-2">
-              <h2 id="how-heading" className="rs-serif text-[clamp(32px,4vw,52px)] leading-[1.06] text-[var(--rs-text)]">
-                From bloated invoice to audited plan.
-              </h2>
-              <p className="max-w-[46ch] text-base text-[var(--rs-muted)] md:justify-self-end">
-                Every recommendation traces back to a public benchmark threshold and an official per-token price page.
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+                  Workflow
+                </p>
+                <h2
+                  id="how-heading"
+                  className="rs-serif mt-2 text-[clamp(30px,3.8vw,48px)] leading-[1.06] text-[var(--rs-text)]"
+                >
+                  From bloated API bill to defensible plan in 60 seconds.
+                </h2>
+              </div>
+              <p className="max-w-[46ch] text-sm leading-relaxed text-[var(--rs-muted)] md:justify-self-end">
+                Every recommendation traces directly to a published Artificial Analysis benchmark
+                tier and an official provider price page.
               </p>
             </div>
 
-            <div className="relative mt-12 grid gap-10 md:grid-cols-3">
-              <svg
-                className="pointer-events-none absolute left-0 top-14 hidden h-32 w-full overflow-visible md:block"
-                viewBox="0 0 1200 180"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M150 92C280 20 350 20 430 74S590 150 660 92S810 10 880 70S1000 130 1090 56"
-                  className="rs-dash"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-
-              {STEPS.map((s, i) => (
-                <div key={s.title} className="relative z-10">
-                  <div className="mb-4">
-                    <StepLineArt step={i as 0 | 1 | 2} />
-                  </div>
-                  <p className="rs-serif text-base text-[var(--rs-accent)]">0{i + 1}</p>
-                  <h3 className="rs-serif mt-1 text-2xl text-[var(--rs-text)]">{s.title}</h3>
-                  <p className="mt-2 max-w-[34ch] text-sm leading-relaxed text-[var(--rs-muted)]">{s.text}</p>
-                </div>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {STEPS.map((s) => (
+                <article key={s.num} className="rs-card rs-card-lift p-6">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-[3px] bg-[var(--rs-accent)] font-mono text-xs font-bold text-white">
+                    {s.num}
+                  </span>
+                  <h3 className="rs-serif mt-4 text-2xl text-[var(--rs-text)]">{s.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--rs-muted)]">{s.text}</p>
+                </article>
               ))}
             </div>
           </div>
@@ -170,11 +340,14 @@ export default function Home() {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="stories-heading" className="rs-serif text-[clamp(30px,3.6vw,44px)] text-[var(--rs-text)]">
+              <h2
+                id="stories-heading"
+                className="rs-serif text-[clamp(28px,3.4vw,42px)] text-[var(--rs-text)]"
+              >
                 Notes from engineering teams.
               </h2>
-              <span className="rounded-[2px] border border-[var(--rs-rule)] bg-[var(--rs-white)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--rs-muted)]">
-                [Mocked placeholder quotes — labeled per brief]
+              <span className="rounded-[2px] border border-[var(--rs-rule)] bg-[var(--rs-white)] px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[var(--rs-muted)]">
+                [MOCKED] Placeholder scenarios — labeled per brief
               </span>
             </div>
 
@@ -182,14 +355,14 @@ export default function Home() {
               {MOCKED_STORIES.map((story, idx) => (
                 <figure key={story.name} className="flex flex-col gap-4">
                   <div
-                    className={`rs-taped flex min-h-[195px] flex-col justify-between p-6 ${
-                      idx === 1 ? "md:rotate-[1.2deg]" : "md:-rotate-[1.4deg]"
+                    className={`rs-taped flex min-h-[190px] flex-col justify-between p-6 ${
+                      idx === 1 ? "md:rotate-[1deg]" : "md:-rotate-[1.1deg]"
                     } hover:rotate-0`}
                   >
                     <blockquote className="rs-serif text-lg leading-relaxed text-[#2340b0]">
                       &ldquo;{story.quote}&rdquo;
                     </blockquote>
-                    <span className="mt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b6862]">
+                    <span className="mt-4 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b6862]">
                       [MOCKED SOCIAL PROOF]
                     </span>
                   </div>
@@ -203,7 +376,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- FAQ Accordion + Signature Tilted Sticky Note ---------- */}
+        {/* ---------- FAQ Accordion + Sticky Note ---------- */}
         <section
           id="faq"
           aria-labelledby="faq-heading"
@@ -211,14 +384,21 @@ export default function Home() {
         >
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:px-8">
             <div>
-              <h2 id="faq-heading" className="rs-serif text-[clamp(32px,4vw,50px)] leading-[1.06] text-[var(--rs-text)]">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--rs-accent)]">
+                FAQ
+              </p>
+              <h2
+                id="faq-heading"
+                className="rs-serif mt-2 text-[clamp(30px,3.8vw,48px)] leading-[1.06] text-[var(--rs-text)]"
+              >
                 Questions, answered plainly.
               </h2>
-              <a href="#calculator" className="rs-postit mt-8 w-full max-w-[260px] p-5">
+              <a href="#calculator" className="rs-postit mt-8 w-full max-w-[270px] p-5">
                 <p className="rs-serif text-base leading-relaxed text-[#2340b0]">
-                  Still skeptical? Drop in your current monthly request count and inspect every formula and source URL yourself.
+                  Still skeptical? Drop in your current monthly request count and inspect every
+                  formula and source URL yourself.
                 </p>
-                <span className="mt-3 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#ef5a3c]">
+                <span className="mt-3 block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#ef5a3c]">
                   Jump to calculator →
                 </span>
               </a>
@@ -246,6 +426,25 @@ export default function Home() {
                 </details>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* ---------- Dark Charcoal Final CTA Band ---------- */}
+        <section className="rs-dark-band border-t border-white/10 py-16 sm:py-20">
+          <div className="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#3ec0bb]">
+              Deterministic LLM Cost Optimizer
+            </p>
+            <h2 className="rs-serif mt-3 text-[clamp(30px,4vw,50px)] leading-[1.06] text-[#f4f2ea]">
+              Audit your API bill before your next invoice.
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f4f2ea]/75 sm:text-base">
+              No login, no API keys, no credit card. Paste your traffic volume and get a
+              source-backed optimization plan in under a minute.
+            </p>
+            <a href="#calculator" className="rs-btn mt-8">
+              Calculate my savings now
+            </a>
           </div>
         </section>
       </main>

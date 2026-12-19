@@ -28,14 +28,14 @@ export function SiteHeader() {
           <Link href="/#calculator" className="rs-nav-link whitespace-nowrap">
             Calculator
           </Link>
+          <Link href="/#levers" className="rs-nav-link whitespace-nowrap">
+            4 Levers
+          </Link>
           <Link href="/#how-it-works" className="rs-nav-link whitespace-nowrap">
             How it works
           </Link>
-          <Link href="/#stories" className="rs-nav-link whitespace-nowrap">
-            Stories
-          </Link>
           <Link href="/#faq" className="rs-nav-link whitespace-nowrap">
-            Questions
+            FAQ
           </Link>
         </nav>
 
@@ -82,11 +82,14 @@ export function SiteHeader() {
             <Link href="/#calculator" onClick={() => setMenuOpen(false)} className="rs-serif border-b border-[var(--rs-rule)] pb-2 text-2xl">
               Calculator
             </Link>
+            <Link href="/#levers" onClick={() => setMenuOpen(false)} className="rs-serif border-b border-[var(--rs-rule)] pb-2 text-2xl">
+              4 Levers
+            </Link>
             <Link href="/#how-it-works" onClick={() => setMenuOpen(false)} className="rs-serif border-b border-[var(--rs-rule)] pb-2 text-2xl">
               How it works
             </Link>
             <Link href="/#faq" onClick={() => setMenuOpen(false)} className="rs-serif border-b border-[var(--rs-rule)] pb-2 text-2xl">
-              Questions
+              FAQ
             </Link>
             <Link href="/#calculator" onClick={() => setMenuOpen(false)} className="rs-btn mt-2 w-full">
               Price my stack
