@@ -113,7 +113,7 @@ class SupabaseStore implements Store {
 
   async saveLead(l: NewLead): Promise<boolean> {
     const normalizedEmail = l.email.trim().toLowerCase();
-    const { error } = await this.db.from("leads").insert({
+    const row = {
       normalized_email: normalizedEmail,
       email: l.email.trim(),
       company: l.company,
@@ -125,9 +125,12 @@ class SupabaseStore implements Store {
       report_consent_given: true,
       report_link_created: true,
       email_status: "pending",
-    });
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await this.db
+      .from("leads")
+      .upsert(row, { onConflict: "normalized_email" });
     if (error) {
-      if (error.code === "23505") return false;
       throw new Error(`Supabase saveLead failed: ${error.message}`);
     }
     return true;
