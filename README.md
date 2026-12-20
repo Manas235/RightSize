@@ -2,7 +2,7 @@
 
 Rightsize is a free LLM cost calculator for engineers and founders whose API bill keeps growing. Describe your workloads in a sentence or a form, and it shows, line by line, the cheapest model that still clears your quality bar for that task, plus exactly how much model switching, routing, batching and prompt caching each save. The result is a shareable report with its own link preview. Teams with big savings are offered a call with Meterline.
 
-**Live:** [https://rightsize-llm.vercel.app](https://rightsize-llm.vercel.app) · **Repo:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize) · **Demo video:** _add the link here_
+**Live:** [https://rightsize-llm.vercel.app](https://rightsize-llm.vercel.app) · **Repo:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize) · **Demo video:** [Watch 2-min walkthrough](https://drive.google.com/file/d/1O8f8tRzG_NyEvh15-wMA92C1EU85PiRl/view?usp=sharing)
 
 | Landing hero | Plain-English intake | Torn-edge audit receipt | Per-line plan & top-3 models |
 | --- | --- | --- | --- |
