@@ -9,7 +9,7 @@ Rightsize makes exactly one kind of LLM call: turning a plain-English descriptio
 ## The prompt and schema
 
 <!-- prompt:begin (generated) -->
-Prompt version: `v3`
+Prompt version: `v4`
 
 #### System prompt
 
@@ -23,7 +23,7 @@ One line per distinct workload (different model, task or traffic pattern). "A su
 
 For each line:
 - name: a short label in the user's words ("Support bot", "Nightly ticket tagging").
-- modelId: an id from the catalogue below, or null. Map loose names to the closest current model of that family and size: "GPT-4-class" or "the big OpenAI model" -> OpenAI flagship; "Claude" with no size -> the Anthropic mid model; "Llama on Groq" -> the Groq flagship. If the provider or size is unclear, return null. Never invent ids.
+- modelId: an id from the catalogue below, or null. Map loose names to the closest current model of that family and size: "GPT-4-class" or "the big OpenAI model" -> OpenAI flagship; "Claude" with no size -> the Anthropic mid model; "Llama on Groq" -> the Groq flagship. When the user names one model for their stack and describes additional workloads without naming a different model for them, apply that same modelId to those workloads and include "modelId" in inferred. If no provider or size is mentioned anywhere, return null. Never invent ids.
 - monthlyRequests: requests per month. Convert units: per day x 30, per week x 4.3, per hour x 720. "200k tickets nightly" means 200,000 per night, so x 30.
 - inputTokens / outputTokens: average tokens per request, including system prompt and retrieved context in input.
 - taskType: one of chat, classification, summarisation, code, rag, agentic. Tagging, routing, labelling and extraction are classification.

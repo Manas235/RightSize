@@ -40,6 +40,20 @@ describe("normalizeIntake", () => {
     expect(draft.notes.join(" ")).toContain("gpt-4o");
   });
 
+  it("carries a single stack model onto sibling drafts that omitted modelId and marks it as an AI guess", () => {
+    const draft = normalizeIntake({
+      lines: [
+        line({ name: "Support bot", modelId: "gpt-6.3-astra" }),
+        line({ name: "Nightly ticket tagging", modelId: null, taskType: "classification" }),
+      ],
+      notes: [],
+    });
+    expect(draft.lines[0].modelId).toBe("gpt-6.3-astra");
+    expect(draft.lines[0].inferred).not.toContain("modelId");
+    expect(draft.lines[1].modelId).toBe("gpt-6.3-astra");
+    expect(draft.lines[1].inferred).toContain("modelId");
+  });
+
   it("fills missing values with task defaults and marks them as guesses", () => {
     const draft = normalizeIntake({
       lines: [line({ taskType: "classification", inputTokens: null, outputTokens: null, prefixPct: null, quality: null })],

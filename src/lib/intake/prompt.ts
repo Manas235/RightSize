@@ -3,7 +3,7 @@ import { PROVIDERS } from "../catalog/providers";
 import { TASK_DEFAULTS, TASK_TYPES } from "../workload/schema";
 
 /** Bump whenever the prompt changes: it is part of the response-cache key. */
-export const PROMPT_VERSION = "v3";
+export const PROMPT_VERSION = "v4";
 
 const catalogue = MODELS.map(
   (m) => `- ${m.id} | ${PROVIDERS[m.provider].name} | ${m.name} | ${m.size}`,
@@ -27,7 +27,7 @@ One line per distinct workload (different model, task or traffic pattern). "A su
 
 For each line:
 - name: a short label in the user's words ("Support bot", "Nightly ticket tagging").
-- modelId: an id from the catalogue below, or null. Map loose names to the closest current model of that family and size: "GPT-4-class" or "the big OpenAI model" -> OpenAI flagship; "Claude" with no size -> the Anthropic mid model; "Llama on Groq" -> the Groq flagship. If the provider or size is unclear, return null. Never invent ids.
+- modelId: an id from the catalogue below, or null. Map loose names to the closest current model of that family and size: "GPT-4-class" or "the big OpenAI model" -> OpenAI flagship; "Claude" with no size -> the Anthropic mid model; "Llama on Groq" -> the Groq flagship. When the user names one model for their stack and describes additional workloads without naming a different model for them, apply that same modelId to those workloads and include "modelId" in inferred. If no provider or size is mentioned anywhere, return null. Never invent ids.
 - monthlyRequests: requests per month. Convert units: per day x 30, per week x 4.3, per hour x 720. "200k tickets nightly" means 200,000 per night, so x 30.
 - inputTokens / outputTokens: average tokens per request, including system prompt and retrieved context in input.
 - taskType: one of ${TASK_TYPES.join(", ")}. Tagging, routing, labelling and extraction are classification.

@@ -89,7 +89,10 @@ export function normalizeIntake(raw: unknown): IntakeDraft {
   if (parsed.data.lines.length === 0) throw new InvalidIntakeError("no workload lines");
 
   const notes = parsed.data.notes.map((n) => n.slice(0, 240)).slice(0, 5);
-  const lines = parsed.data.lines.slice(0, MAX_DRAFT_LINES).map((raw, i): DraftLine => {
+  const rawLines = parsed.data.lines.slice(0, MAX_DRAFT_LINES);
+  const omittedModelIndices = new Set<number>();
+
+  const lines = rawLines.map((raw, i): DraftLine => {
     const inferred = new Set<InferableField>(raw.inferred);
     const mark = (field: InferableField) => inferred.add(field);
 
@@ -97,7 +100,9 @@ export function normalizeIntake(raw: unknown): IntakeDraft {
     const defaults = TASK_DEFAULTS[taskType];
 
     let modelId = raw.modelId;
-    if (modelId !== null && !findModel(modelId)) {
+    if (modelId === null) {
+      omittedModelIndices.add(i);
+    } else if (!findModel(modelId)) {
       notes.push(`"${modelId.slice(0, 60)}" isn't in our catalogue, so pick the closest model by hand.`);
       modelId = null;
     }
@@ -133,6 +138,21 @@ export function normalizeIntake(raw: unknown): IntakeDraft {
       inferred: INFERABLE_FIELDS.filter((f) => inferred.has(f)),
     };
   });
+
+  // If the user named one model for their stack (e.g. "on GPT-4-class models") and omitted it
+  // on a sibling workload (modelId === null), carry that model over and badge it as an AI guess.
+  const distinctModels = new Set(lines.map((l) => l.modelId).filter((id): id is string => Boolean(id)));
+  if (distinctModels.size === 1 && omittedModelIndices.size > 0) {
+    const sharedModelId = [...distinctModels][0];
+    for (const idx of omittedModelIndices) {
+      const target = lines[idx];
+      if (!target || target.modelId !== null) continue;
+      const nextInferred = new Set<InferableField>(target.inferred);
+      nextInferred.add("modelId");
+      target.modelId = sharedModelId;
+      target.inferred = INFERABLE_FIELDS.filter((f) => nextInferred.has(f));
+    }
+  }
 
   return { lines, notes: notes.slice(0, 6) };
 }
