@@ -20,32 +20,32 @@ flowchart LR
     end
 
     subgraph Services
-        CLAUDE[Anthropic API<br/>structured output]
-        REDIS[(Upstash Redis<br/>rate limits · daily budget · intake cache)]
-        PG[(Neon Postgres<br/>reports · leads)]
+        LLM[Gemini / Anthropic API<br/>structured JSON output]
+        DB[(Supabase Postgres<br/>reports · leads · atomic RPC rate limits & $5/day budget)]
+        OPT[(Optional Neon + Upstash Redis<br/>alternate backend adapter)]
         MAIL[Resend<br/>report email]
     end
 
     UI <--> LS
     UI --> ENG1
     UI -- description --> INT
-    INT -- rate limit, budget reserve, cache --> REDIS
-    INT -- one call, low effort --> CLAUDE
+    INT -- rate limit, $5/day budget RPC --> DB
+    INT -- one call, schema-validated --> LLM
     INT -- validated draft lines --> UI
-    UI -- workload --> REP --> ENG2 --> PG
-    UI -- email + workload --> LEAD --> PG
+    UI -- workload --> REP --> ENG2 --> DB
+    UI -- email + workload --> LEAD --> DB
     LEAD --> MAIL
-    REP & LEAD --> REDIS
-    PAGE --> PG
-    OG --> PG
+    REP & LEAD --> DB
+    PAGE --> DB
+    OG --> DB
 ```
 
 ## Data flow: plain English to shared report
 
-1. **Describe.** The visitor types a sentence. `POST /api/intake` checks the per-IP rate limit (Redis sliding window: 5/min, 30/day), caps the body (1,500 characters), and looks up the normalised text in the intake cache.
-2. **Reserve budget.** On a cache miss the server computes the call's worst-case cost (input bytes as an upper bound on tokens, priced at the cache-write rate, plus the full 3,000-token output cap) and reserves it with one atomic `INCRBY` on today's spend counter. If the total would pass the daily cap, the reservation is returned and the request is refused.
-3. **Extract.** One `messages.parse` call with a static, cached system prompt and a JSON-schema output format. No retries; 15 s timeout. Afterwards the reservation is replaced by the real cost from the `usage` block.
-4. **Validate.** `normalizeIntake` re-validates the parsed output, drops unknown model ids, fills gaps with task defaults and marks every estimated value as `inferred`. Any failure returns an error code; the UI shows a specific message and the manual form.
+1. **Describe.** The visitor types a sentence. `POST /api/intake` checks the per-IP rate limit (Supabase atomic `consume_rate_limit` RPC — or Upstash Redis sliding window if configured: 5/min, 30/day), caps the body (1,500 characters), and checks the intake cache.
+2. **Reserve budget.** On a cache miss the server computes the call's worst-case cost (input bytes as an upper bound on tokens plus the full 3,000-token output cap) and atomically reserves it before calling the LLM via Supabase's `reserve_ai_daily_budget` Postgres RPC (integer micro-USD, hard $5/UTC day cap; or Upstash Redis `INCRBY` when configured). If the total would pass the daily cap, the reservation is rejected and the request is refused.
+3. **Extract.** One structured JSON call via `@google/genai` (when `GEMINI_API_KEY` is configured — our live production setup) or Anthropic `messages.parse` (when `ANTHROPIC_API_KEY` is configured) using a static system prompt and strict JSON schema. No retries; 18 s timeout. Afterwards `settle_ai_daily_budget` reconciles the reservation to actual token cost.
+4. **Validate.** `normalizeIntake` re-validates the parsed output with Zod, drops unknown model ids, carries a single stated stack model onto omitted sibling lines (badged as `AI guess`), fills numeric gaps with task defaults, and marks every estimated value as `inferred`. Any failure returns an error code; the UI shows a specific message and the manual form.
 5. **Review.** Draft lines appear in the same form component as manual entry, with "AI guess" badges. Nothing is calculated until the user accepts them.
 6. **Calculate (in the browser).** `analyzeWorkload` is a pure function shipped to the client, so results update live as the user edits, with no server round trip. Form state persists in `localStorage` (validated with zod on load).
 7. **Save / share.** "Get a link" or "Email me" sends only the workload to the server. The server **recomputes** the result (the client's numbers are never trusted, so a shared link can't show fake savings), stores workload + result under a random 12-character id, and returns `/r/<id>`. Email, company and role go to a separate `leads` table and never into the report.
@@ -55,13 +55,12 @@ flowchart LR
 
 - **Next.js 16 (App Router) + React + TypeScript.** One deployable for the UI, three API routes, the cached public report page and the generated OG image. The OG image and per-report metadata are the growth loop, and Next has both built in. TypeScript lets one module (the engine) run unchanged in the browser and on the server.
 - **Tailwind CSS.** Fast to build a polished, accessible results page without a component library's weight.
-- **Neon Postgres.** Reports and leads are relational (a lead belongs to a report; one email per report per kind is a unique constraint) and sales will want SQL. Serverless HTTP driver, no connection pool to manage.
-- **Upstash Redis.** Rate limits and the spend counter must be shared across serverless instances and atomic. An in-memory counter would let each instance spend the full budget.
-- **Anthropic Claude via the official SDK.** Structured outputs with a zod-derived schema, prompt caching, typed errors.
+- **Supabase Postgres (with optional Neon + Upstash Redis adapters).** Reports (`public_reports`, keyed by SHA-256 token hash) and leads (`leads`, upserted on `normalized_email`) live in Postgres alongside atomic SQL RPCs (`consume_rate_limit`, `reserve_ai_daily_budget`, `settle_ai_daily_budget`). Keeping persistence, rate limiting, and the $5/UTC-day budget inside one managed Postgres backend minimizes operational moving parts in production while keeping Neon + Upstash Redis supported via the same interfaces.
+- **Google Gemini (`@google/genai`) with Anthropic Claude (`@anthropic-ai/sdk`) support.** Structured JSON extraction via strict schema, single-call timeout, and low thinking effort. Production runs on Gemini via `GEMINI_API_KEY`; switching to Anthropic requires only setting `ANTHROPIC_API_KEY`.
 - **Resend.** Simplest transactional email API with a free tier.
 - **Vitest.** Fast, TypeScript-native, no config beyond path aliases.
 
-Everything has a local fallback (in-memory store, in-memory limiter, email skipped, AI off), so `npm run dev` works with zero configuration. In production the store refuses to run without `DATABASE_URL`, and the AI box refuses to run without Redis, so a misconfigured deploy fails closed instead of silently losing data or overspending.
+Everything has a local fallback (in-memory store, in-memory limiter, email skipped, AI off), so `npm run dev` works with zero configuration. In production the store refuses to run without `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` (or `DATABASE_URL`), and the AI box refuses to run without a shared budget store (Supabase RPCs or Upstash Redis), so a misconfigured deploy fails closed instead of silently losing data or overspending.
 
 ## Keeping LLM cost and latency bounded
 

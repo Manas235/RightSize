@@ -42,7 +42,7 @@ The invariant tests run on a grid of **every catalogue model × every task type 
 
 Cache-hit formula (1 − e^(−λ·ttl)) and its edge cases; long-context rate switch; batch rates for long requests; DeepSeek peak/off-peak blend; context-window check including output tokens; every model has a benchmark entry; every provider has an official pricing URL and check date; cache reads and batch are always cheaper than standard; explicit-cache models publish write and read prices; model ids are unique.
 
-## `tests/intake.test.ts`: validating LLM output (13 tests)
+## `tests/intake.test.ts`: validating LLM output (14 tests)
 
 | Test | What it proves |
 | --- | --- |
@@ -50,6 +50,7 @@ Cache-hit formula (1 − e^(−λ·ttl)) and its edge cases; long-context rate s
 | rejects output that doesn't match the schema | Wrong types or a plain string throw `InvalidIntakeError`, so the UI falls back to the form. |
 | rejects output with no lines | An empty answer (e.g. an off-topic description) falls back to the form. |
 | turns an unknown model id into a blank the user must fill | A hallucinated id (`gpt-4o`) is never passed to the engine; the user picks the model. |
+| carries a single stack model onto sibling drafts that omitted modelId | When a prompt names one model for the stack, Draft 2 inherits it and marks `modelId` as an AI guess. |
 | fills missing values with task defaults and marks them as guesses | Every value the model didn't give is marked "AI guess" in the UI. |
 | keeps the model's own 'inferred' marks | |
 | clamps out-of-range numbers, rounds fractions and replaces negatives | Absurd numbers can't reach the engine. |
