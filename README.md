@@ -2,7 +2,7 @@
 
 Rightsize is a free LLM cost calculator for engineers and founders whose API bill keeps growing. Describe your workloads in a sentence or a form, and it shows, line by line, the cheapest model that still clears your quality bar for that task, plus exactly how much model switching, routing, batching and prompt caching each save. The result is a shareable report with its own link preview. Teams with big savings are offered a call with Meterline.
 
-**Live:** [https://tokenwise-roan.vercel.app](https://tokenwise-roan.vercel.app) · **Repo:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize) · **Demo video:** _add the link here_
+**Live:** [https://rightsize-llm.vercel.app](https://rightsize-llm.vercel.app) · **Repo:** [https://github.com/Manas235/RightSize](https://github.com/Manas235/RightSize) · **Demo video:** _add the link here_
 
 | Landing hero | Plain-English intake | Torn-edge audit receipt | Per-line plan & top-3 models |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ npm run dev                  # http://localhost:3000
 Without any environment variables the app uses in-memory storage, skips emails, and turns the AI box off. Add `ANTHROPIC_API_KEY` to try the intake locally.
 
 ```bash
-npm test            # 56 tests, no network
+npm test            # 57 tests, no network
 npm run lint
 npm run type-check
 npm run build
@@ -38,14 +38,13 @@ npm run build
 
 | Variable | Needed for | Notes |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | AI intake | Without it the AI box is off and the form still works. |
-| `INTAKE_MODEL` | AI intake | Default `claude-opus-5-5`. `claude-haiku-5-5` is ~40× cheaper per call. |
+| `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` | AI intake | Uses Gemini (`GEMINI_MODEL_ID`) when set, else Anthropic (`INTAKE_MODEL`). Without either, the AI box is off and the form still works. |
 | `INTAKE_ENABLED` | AI intake | `false` is a kill switch. |
 | `DAILY_LLM_BUDGET_USD` | AI intake | Default and maximum 5. |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Rate limits, budget, intake cache | Required in production for the AI box. |
-| `DATABASE_URL` | Reports, leads | Neon Postgres. Required in production. |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Report emails | Use a sender on a verified domain; `onboarding@resend.dev` only delivers to your own account. |
-| `APP_URL` | Links, OG tags | e.g. `https://rightsize.example.com` |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Reports, leads, rate limits, $5/day budget | Primary production adapter (Postgres tables + atomic RPCs). |
+| `DATABASE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Reports, leads, Redis budget/limits | Optional Neon Postgres + Upstash Redis backend adapter. |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL` / `EMAIL_FROM` | Report emails | Use a sender on a verified domain; `onboarding@resend.dev` only delivers to your own account. |
+| `PUBLIC_APP_URL` / `APP_URL` / `APP_ORIGIN` | Links, OG tags | e.g. `https://rightsize-llm.vercel.app` |
 
 ### Deploy (Vercel)
 

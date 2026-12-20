@@ -176,3 +176,28 @@ model pricing catalogue and deterministic cost engine.
 - Update `README.md` and `LANDING_COPY.md` with Rightsize branding, fresh screenshots, and the demo video link.
 - Run final production Mobile Lighthouse and live API smoke tests on Vercel and push Day 6 commits.
 
+## Day 6 — 2026-12-20
+**Hours worked:** 2.0 (approximate)
+
+**Shipped today:**
+
+- Wired the Rightsize server adapters to production Gemini (`@google/genai`), Supabase (`public_reports`, `leads`, atomic `consume_rate_limit` and `$5/UTC day` `reserve_ai_daily_budget` / `settle_ai_daily_budget` RPCs), and Resend; fixed `SupabaseStore.saveLead()` to upsert on `normalized_email` so returning visitors receive fresh report links via email.
+- Replaced mocked testimonial cards on the live landing page with factual deterministic workload savings playbooks (retaining the explicitly labeled `[MOCKED]` block in `LANDING_COPY.md` per spec).
+- Fixed multi-workload plain-English intake (`src/lib/intake/prompt.ts` v4 and `src/lib/intake/schema.ts`) so sibling drafts without a repeated model name inherit the stack's model and display an `AI guess` badge instead of leaving Draft 2 blank; synced `PROMPTS.md` and added a regression test (57/57 Vitest tests passing across 5 files).
+- Renamed the Vercel project to `rightsize` and migrated the live production domain to `https://rightsize-llm.vercel.app` (with automatic redirect from `tokenwise-roan.vercel.app`), updated `PUBLIC_APP_URL` / `APP_ORIGIN`, and synced `README.md`.
+
+**Learned:**
+
+- Multi-workload natural-language prompts frequently state a model once ("on GPT-4-class models") for several clauses; handling single-model inheritance cleanly in both the extraction prompt and deterministic normalizer avoids dead-end validation errors without guessing when no model was mentioned.
+- Keeping an automated docs-drift test (`tests/docs.test.ts`) immediately catches stale prompt versions in `PROMPTS.md` before pushing to `main`.
+
+**Stuck on:**
+
+- Resend free-tier sandbox (`onboarding@resend.dev`) limits live inbox delivery to the verified account owner email; kept free-tier behavior while ensuring lead storage and `/r/[id]` shareable links succeed for all visitors.
+- Still need to paste the hosted demo video URL into `README.md` and finalize real interview notes in `CUSTOMER_CONVERSATIONS.md` before final submission.
+
+**Tomorrow:**
+
+- Submission deadline (`2026-12-20, 11:59 PM IST`): complete `CUSTOMER_CONVERSATIONS.md`, add demo video URL to `README.md`, and run final Mobile Lighthouse verification on `https://rightsize-llm.vercel.app`.
+
+
